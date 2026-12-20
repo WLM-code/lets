@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -142,8 +142,8 @@ textarea.t{min-height:84px;resize:vertical}
 /* camera */
 #cam{position:fixed;inset:0;background:var(--cream);z-index:50;display:flex;flex-direction:column;overflow:auto}
 .camin{max-width:520px;width:100%;margin:0 auto;padding:12px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100%}
-.stage{position:relative;width:100%;max-width:min(100%, calc((100vh - 290px) * .8));margin:0 auto;aspect-ratio:4/5;border:2.5px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
-.stage canvas{width:100%;height:100%;display:block}
+.stage{position:relative;width:100%;max-width:min(100%, calc((100vh - 290px) * .8));margin:0 auto;border:2.5px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.stage canvas{width:100%;height:auto;display:block}
 .stage .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 .filters{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
@@ -173,7 +173,7 @@ const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(
 const todayStr = () => ymd(new Date());
 const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ymd(d) };
 const diffDays = (a,b) => Math.round((parseD(a)-parseD(b))/864e5);
-const fmtDay = s => parseD(s).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+const fmtDay = s => parseD(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const dayNow = c => diffDays(todayStr(), c.start_date) + 1;
 const initials = n => (n||'?').trim().slice(0,1).toUpperCase() || '?';
 
@@ -199,21 +199,22 @@ const logo = (sm) => `<div class="logo ${sm?'sm':''}"><span>L</span><span>e</spa
 function nice(e){
   try { console.error('Lets fout:', e) } catch(_){}
   const m = String(e?.message || e?.code || e || '').toLowerCase();
-  if (e?.code === 'confirm_email') return 'Je account is gemaakt. Bevestig eerst je e-mail en log dan in.';
-  if (m.includes('invalid login')) return 'E-mailadres of wachtwoord klopt niet.';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Dit e-mailadres heeft al een account. Log in.';
-  if (m.includes('password') && (m.includes('6') || m.includes('short'))) return 'Wachtwoord moet minstens 6 tekens zijn.';
-  if (m.includes('email') && m.includes('invalid')) return 'Dit e-mailadres klopt niet helemaal.';
-  if (m.includes('not confirmed')) return 'Bevestig eerst je e-mail via de mail die je kreeg.';
-  if (m.includes('rate limit') || m.includes('too many')) return 'Even te veel pogingen. Probeer het over een uurtje nog eens.';
-  if (m.includes('code_not_found')) return 'Deze code bestaat niet. Check even of je hem goed hebt overgenomen.';
-  if (m.includes('jokers_op')) return 'Je jokers zijn op.';
-  if (m.includes('day_not_allowed')) return 'Deze dag kun je (nog) niet afvinken.';
-  if (m.includes('permission denied') || e?.code === '42501') return 'De app mag de database nog niet lezen. Draai supabase-update.sql in Supabase.';
-  if (m.includes('relation') && m.includes('does not exist')) return 'De database is nog niet klaar. Draai supabase.sql in Supabase.';
-  if (m.includes('fetch') || m.includes('network')) return 'Geen verbinding. Probeer het zo nog eens.';
-  if (m.includes('jwt') || m.includes('not_logged_in')) return 'Je bent uitgelogd. Log opnieuw in.';
-  return 'Er ging iets mis. Probeer het nog eens.' + (e?.code ? ' (code ' + e.code + ')' : '');
+  if (e?.code === 'confirm_email') return 'Your account is ready. Confirm your email first, then log in.';
+  if (m.includes('invalid login')) return 'Email or password is incorrect.';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'This email already has an account. Please log in.';
+  if (m.includes('password') && (m.includes('6') || m.includes('short'))) return 'Your password needs at least 6 characters.';
+  if (m.includes('email') && m.includes('invalid')) return 'That email address doesn’t look right.';
+  if (m.includes('not confirmed')) return 'Confirm your email first using the email you received.';
+  if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Try again in about an hour.';
+  if (m.includes('code_not_found')) return 'This code doesn’t exist. Check that you typed it correctly.';
+  if (m.includes('jokers_op')) return 'You’re out of jokers.';
+  if (m.includes('day_not_allowed')) return 'You can’t check off this day (yet).';
+  if (m.includes('permission denied') || e?.code === '42501') return 'The app can’t read the database yet. Run supabase-update.sql in Supabase.';
+  if (m.includes('relation') && m.includes('does not exist')) return 'The database isn’t set up yet. Run supabase.sql in Supabase.';
+  if (m.includes('not_owner')) return 'Only the person who created the challenge can delete it.';
+  if (m.includes('fetch') || m.includes('network')) return 'No connection. Try again in a moment.';
+  if (m.includes('jwt') || m.includes('not_logged_in')) return 'You’ve been logged out. Please log in again.';
+  return 'Something went wrong. Please try again.' + (e?.code ? ' (code ' + e.code + ')' : '');
 }
 
 /* ---------- database: Supabase ---------- */
@@ -255,25 +256,26 @@ function supaAdapter(sb){
       if (!status) chk(await sb.from('checkins').delete().match({ challenge_id:cid, user_id:me.id, day }));
       else chk(await sb.from('checkins').upsert({ challenge_id:cid, user_id:me.id, day, status }, { onConflict:'challenge_id,user_id,day' }));
     },
+    async deleteChallenge(id){ const rows = chk(await sb.from('challenges').delete().eq('id', id).select('id')); if (!rows || !rows.length) throw new Error('not_owner') },
     async sendCheer(c){ chk(await sb.from('cheers').insert({ challenge_id:c.challenge_id, from_user:me.id, to_user:c.to_user, day:c.day, message:c.message, image:c.image })) }
   };
 }
 function normalize(c, parts, checks, names){
-  const members = parts.slice().sort((a,b) => String(a.joined_at).localeCompare(String(b.joined_at))).map(p => ({ id:p.user_id, name:names[p.user_id] || 'Iemand' }));
+  const members = parts.slice().sort((a,b) => String(a.joined_at).localeCompare(String(b.joined_at))).map(p => ({ id:p.user_id, name:names[p.user_id] || 'Someone' }));
   const map = {}; members.forEach(m => map[m.id] = {});
   (checks||[]).forEach(k => { (map[k.user_id] = map[k.user_id] || {})[k.day] = k.status });
-  return { id:c.id, code:c.code, title:c.title, description:c.description, days:c.days, start_date:c.start_date, jokers:c.jokers, members, checks:map };
+  return { id:c.id, code:c.code, title:c.title, description:c.description, days:c.days, start_date:c.start_date, jokers:c.jokers, created_by:c.created_by, members, checks:map };
 }
 
 /* ---------- voorbeeld (geen database, niets wordt bewaard) ---------- */
 function demoAdapter(){
-  const me = { id:'me', name:'Jij', email:'' };
+  const me = { id:'me', name:'You', email:'' };
   const t = todayStr();
   const db = {
-    users:{ me:'Jij', s:'Sanne', m:'Mo' },
+    users:{ me:'You', s:'Sanne', m:'Mo' },
     ch:[
-      { id:'c1', code:'MAAK77', title:'7 dagen elke dag iets maken', description:'Tekenen, breien, bakken: alles telt.', days:7, start_date:addDays(t,-3), jokers:0, parts:['me','s'] },
-      { id:'c2', code:'SNOEP3', title:'Een maand niet snoepen', description:'Met 3 jokers voor feestjes.', days:30, start_date:addDays(t,-11), jokers:3, parts:['me','s','m'] }
+      { id:'c1', code:'MAAK77', title:'Make something every day for 7 days', description:'Drawing, knitting, baking: it all counts.', days:7, start_date:addDays(t,-3), jokers:0, created_by:'me', parts:['me','s'] },
+      { id:'c2', code:'SNOEP3', title:'No sweets for a month', description:'With 3 jokers for parties.', days:30, start_date:addDays(t,-11), jokers:3, created_by:'s', parts:['me','s','m'] }
     ],
     checks:[], cheers:[]
   };
@@ -288,7 +290,8 @@ function demoAdapter(){
       return db.ch.map(c => normalize(c, c.parts.map((u,i) => ({ user_id:u, joined_at:i })), db.checks.filter(k => k.challenge_id===c.id), db.users)).reverse();
     },
     async cheers(cid){ return db.cheers.filter(x => x.challenge_id===cid).slice().reverse() },
-    async createChallenge(d){ const id = 'n'+(++n); db.ch.push({ id, code:'DEMO'+pad(n), title:d.title, description:d.description, days:d.days, start_date:d.start, jokers:d.jokers, parts:['me'] }); return id },
+    async createChallenge(d){ const id = 'n'+(++n); db.ch.push({ id, code:'DEMO'+pad(n), title:d.title, description:d.description, days:d.days, start_date:d.start, jokers:d.jokers, created_by:'me', parts:['me'] }); return id },
+    async deleteChallenge(id){ const i = db.ch.findIndex(c => c.id===id && c.created_by==='me'); if (i<0) throw new Error('not_owner'); db.ch.splice(i,1) },
     async preview(code){ const c = db.ch.find(c => c.code===code.toUpperCase().trim()); return c ? { title:c.title, days:c.days, start_date:c.start_date, jokers:c.jokers } : null },
     async join(code){ const c = db.ch.find(c => c.code===code.toUpperCase().trim()); if (!c) throw new Error('code_not_found'); if (!c.parts.includes('me')) c.parts.push('me'); return c.id },
     async setCheckin(cid, day, status){
@@ -306,7 +309,7 @@ const params = new URLSearchParams(location.search);
 const CFG = { url:String(window.SUPABASE_URL||'').trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,''), key:String(window.SUPABASE_ANON_KEY||'').trim() };
 const hasConfig = !!(CFG.url && CFG.key);
 let api = null;
-const S = { view:'loading', challenges:[], cid:null, tab:'vandaag', inviteCode:null, invite:null, authMode:'login', authErr:'', form:null, cheers:[] };
+const S = { view:'loading', challenges:[], cid:null, tab:'challenge', inviteCode:null, invite:null, authMode:'login', authErr:'', form:null, cheers:[] };
 const cur = () => S.challenges.find(c => c.id===S.cid);
 
 function statsFor(c, uid){
@@ -348,7 +351,7 @@ function clearInvite(){
 }
 async function reload(){
   try { S.challenges = await api.listChallenges() } catch(e){ toast(nice(e)) }
-  if (S.cid && S.tab==='cheers') await loadCheers();
+  if (S.cid && S.view==='challenge') await loadCheers();
   render();
 }
 async function loadCheers(){ try { S.cheers = await api.cheers(S.cid) } catch(e){ S.cheers = [] } }
@@ -357,10 +360,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- schermen ---------- */
 function render(){
   const v = S.view, a = $('#app');
-  const demo = S.demo ? '<div class="banner">Dit is een voorbeeld. Niets wordt opgeslagen.</div>' : '';
+  const demo = S.demo ? '<div class="banner">This is a demo. Nothing is saved.</div>' : '';
   if (v==='loading') a.innerHTML = `<div class="center" style="padding-top:30vh">${mascot(90)}</div>`;
   else if (v==='setup') a.innerHTML = viewSetup();
-  else if (v==='offline') a.innerHTML = `<div class="stack center" style="padding-top:18vh">${mascot()}<h2>Geen verbinding</h2><p class="muted">Kan de database niet bereiken. Check je internet en probeer het opnieuw.</p><button class="btn red" onclick="location.reload()">Opnieuw</button></div>`;
+  else if (v==='offline') a.innerHTML = `<div class="stack center" style="padding-top:18vh">${mascot()}<h2>No connection</h2><p class="muted">Can’t reach the database. Check your internet and try again.</p><button class="btn red" onclick="location.reload()">Try again</button></div>`;
   else if (v==='auth') a.innerHTML = viewAuth();
   else if (v==='home') a.innerHTML = demo + viewHome();
   else if (v==='new') a.innerHTML = demo + viewNew();
@@ -372,29 +375,29 @@ function viewSetup(){
   return `<div class="stack center" style="padding-top:8vh">
     ${mascot()}${logo()}
     <div class="card stack" style="text-align:left">
-      <h3>Bijna klaar!</h3>
-      <p style="margin:6px 0 0">De database is nog niet gekoppeld. Vul <b>config.js</b> in, zoals in het stappenplan staat.</p>
-      <p class="muted small" style="margin:6px 0 0">Een cheer-foto maken kan nu al wel.</p>
+      <h3>Almost there!</h3>
+      <p style="margin:6px 0 0">The database isn’t connected yet. Fill in <b>config.js</b> as described in the setup guide.</p>
+      <p class="muted small" style="margin:6px 0 0">You can already make a cheer photo.</p>
     </div>
-    <button class="btn red block" onclick="openCam({})">${ICON.cam} Maak een cheer-foto</button>
-    <button class="btn block" onclick="location.search='?demo=1'">Bekijk een voorbeeld</button>
+    <button class="btn red block" onclick="openCam({})">${ICON.cam} Make a cheer photo</button>
+    <button class="btn block" onclick="location.search='?demo=1'">View a demo</button>
   </div>`;
 }
 
 function viewAuth(){
   const sign = S.authMode==='signup';
-  const inv = S.invite ? `<div class="card butter flat"><b>Je bent uitgenodigd!</b><br>"${esc(S.invite.title)}", ${S.invite.days} dagen. Log in of maak een account om mee te doen.</div>`
-    : S.inviteCode ? `<div class="card butter flat"><b>Je bent uitgenodigd!</b><br>Log in of maak een account om mee te doen.</div>` : '';
+  const inv = S.invite ? `<div class="card butter flat"><b>You’re invited!</b><br>"${esc(S.invite.title)}", ${S.invite.days} days. Log in or create an account to join.</div>`
+    : S.inviteCode ? `<div class="card butter flat"><b>You’re invited!</b><br>Log in or create an account to join.</div>` : '';
   return `<div class="stack" style="padding-top:5vh">
-    <div class="center">${mascot(96)}<div style="margin-top:6px">${logo()}</div><p class="muted" style="margin:6px 0 0">Daag elkaar uit. Vink af. Cheer elkaar.</p></div>
+    <div class="center">${mascot(96)}<div style="margin-top:6px">${logo()}</div><p class="muted" style="margin:6px 0 0">Challenge each other. Check it off. Cheer each other on.</p></div>
     ${inv}
-    <div class="seg"><button class="${!sign?'on':''}" onclick="S.authMode='login';S.authErr='';render()">Inloggen</button><button class="${sign?'on':''}" onclick="S.authMode='signup';S.authErr='';render()">Account maken</button></div>
+    <div class="seg"><button class="${!sign?'on':''}" onclick="S.authMode='login';S.authErr='';render()">Log in</button><button class="${sign?'on':''}" onclick="S.authMode='signup';S.authErr='';render()">Sign up</button></div>
     <form class="card stack" onsubmit="doAuth(event)">
-      ${sign ? `<div><label class="f" for="nm">Je naam</label><input class="t" id="nm" autocomplete="given-name" required maxlength="30" placeholder="Zo zien de anderen je"></div>` : ''}
-      <div><label class="f" for="em">E-mailadres</label><input class="t" id="em" type="email" autocomplete="email" required></div>
-      <div><label class="f" for="pw">Wachtwoord ${sign?'<span class="hint">(minstens 6 tekens)</span>':''}</label><input class="t" id="pw" type="password" autocomplete="${sign?'new-password':'current-password'}" required minlength="6"></div>
+      ${sign ? `<div><label class="f" for="nm">Your name</label><input class="t" id="nm" autocomplete="given-name" required maxlength="30" placeholder="This is how others see you"></div>` : ''}
+      <div><label class="f" for="em">Email</label><input class="t" id="em" type="email" autocomplete="email" required></div>
+      <div><label class="f" for="pw">Password ${sign?'<span class="hint">(at least 6 characters)</span>':''}</label><input class="t" id="pw" type="password" autocomplete="${sign?'new-password':'current-password'}" required minlength="6"></div>
       ${S.authErr ? `<div class="err">${esc(S.authErr)}</div>` : ''}
-      <button class="btn red block" id="authbtn">${sign ? 'Maak account' : 'Log in'}</button>
+      <button class="btn red block" id="authbtn">${sign ? 'Create account' : 'Log in'}</button>
     </form>
   </div>`;
 }
@@ -406,29 +409,29 @@ async function doAuth(ev){
     if (S.authMode==='signup'){ const name = $('#nm').value.trim(); if (!name) throw new Error('naam'); await api.signUp(email, pw, name) }
     else await api.signIn(email, pw);
     S.authErr = ''; await afterLogin();
-  } catch(e){ S.authErr = String(e?.message)==='naam' ? 'Vul je naam in.' : nice(e); render() }
+  } catch(e){ S.authErr = String(e?.message)==='naam' ? 'Please fill in your name.' : nice(e); render() }
 }
 
 function viewHome(){
   const me = api.me;
   const list = S.challenges.map(c => {
     const st = statsFor(c, me.id), ph = phase(c), d = dayNow(c);
-    const label = ph==='before' ? `Start over ${1-d} ${1-d===1?'dag':'dagen'}` : ph==='ended' ? 'Klaar!' : `Dag ${d} van ${c.days}`;
+    const label = ph==='before' ? `Starts in ${1-d} ${1-d===1?'day':'days'}` : ph==='ended' ? 'Done!' : `Day ${d} of ${c.days}`;
     const pct = Math.round(st.total / c.days * 100);
     return `<button class="card ch" onclick="openChallenge('${c.id}')">
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="tag">${label}</span>${avatars(c.members)}</div>
       <h3>${esc(c.title)}</h3>
       <div class="bar"><i class="${pct?'':'z'}" style="width:${pct}%"></i></div>
-      <div class="small muted" style="margin-top:6px">Jij: ${st.done} gelukt${c.jokers ? ` · ${st.joker} van ${c.jokers} jokers` : ''}</div>
+      <div class="small muted" style="margin-top:6px">You: ${st.done} done${c.jokers ? ` · ${st.joker} of ${c.jokers} jokers` : ''}</div>
     </button>`;
   }).join('');
-  return `<div class="top">${logo(true)}<span class="grow"></span><button class="iconbtn" aria-label="Verversen" onclick="reload()">↻</button></div>
+  return `<div class="top">${logo(true)}<span class="grow"></span><button class="iconbtn" aria-label="Refresh" onclick="reload()">↻</button></div>
   <div class="stack">
-    <h2 style="font-size:32px">Hoi ${esc(me.name || 'daar')}!</h2>
-    ${list || `<div class="card center stack">${mascot(90)}<h3>Nog geen challenge</h3><p class="muted" style="margin:4px 0 0">Bedenk er een en nodig iemand uit. Of vul de code in die je kreeg.</p></div>`}
-    <button class="btn red block" onclick="startNew()">+ Nieuwe challenge</button>
-    <button class="btn block" onclick="S.view='join';S.joinErr='';render()">Ik heb een code</button>
-    ${api.real ? `<div class="center"><button class="link" onclick="logout()">Uitloggen</button></div>` : ''}
+    <h2 style="font-size:32px">Hi ${esc(me.name || 'there')}!</h2>
+    ${list || `<div class="card center stack">${mascot(90)}<h3>No challenge yet</h3><p class="muted" style="margin:4px 0 0">Come up with one and invite someone. Or enter the code you got.</p></div>`}
+    <button class="btn red block" onclick="startNew()">+ New challenge</button>
+    <button class="btn block" onclick="S.view='join';S.joinErr='';render()">I have a code</button>
+    ${api.real ? `<div class="center"><button class="link" onclick="logout()">Log out</button></div>` : ''}
   </div>`;
 }
 function avatars(ms){ return `<span class="avs">${ms.slice(0,5).map((m,i) => `<span class="av c${(i%4)+1}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join('')}${ms.length>5?`<span class="av c0">+${ms.length-5}</span>`:''}</span>` }
@@ -437,62 +440,62 @@ async function logout(){ await api.signOut(); S.challenges = []; S.view = 'auth'
 function startNew(){ S.form = { title:'', description:'', days:7, start:todayStr(), jokers:0, err:'' }; S.view = 'new'; render() }
 function viewNew(){
   const f = S.form, t = todayStr(), tm = addDays(t,1);
-  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';render()">←</button><h2>Nieuwe challenge</h2></div>
+  return `<div class="top"><button class="iconbtn" aria-label="Back" onclick="S.view='home';render()">←</button><h2>New challenge</h2></div>
   <form class="stack" onsubmit="saveNew(event)">
     <div class="card stack">
-      <div><label class="f" for="ti">Wat is de challenge?</label><input class="t" id="ti" maxlength="80" value="${esc(f.title)}" placeholder="Bijv. elke dag iets maken" oninput="S.form.title=this.value;if(S.form.err){S.form.err='';const e=document.querySelector('.err');if(e)e.remove()}"></div>
-      <div><label class="f" for="de">Uitleg <span class="hint">(mag leeg, zien alle deelnemers)</span></label><textarea class="t" id="de" maxlength="300" placeholder="Bijv. wat telt wel en niet" oninput="S.form.description=this.value">${esc(f.description)}</textarea></div>
+      <div><label class="f" for="ti">What’s the challenge?</label><input class="t" id="ti" maxlength="80" value="${esc(f.title)}" placeholder="E.g. make something every day" oninput="S.form.title=this.value;if(S.form.err){S.form.err='';const e=document.querySelector('.err');if(e)e.remove()}"></div>
+      <div><label class="f" for="de">Description <span class="hint">(optional, visible to everyone in it)</span></label><textarea class="t" id="de" maxlength="300" placeholder="E.g. what counts and what doesn’t" oninput="S.form.description=this.value">${esc(f.description)}</textarea></div>
     </div>
     <div class="card stack">
-      <div><label class="f">Hoeveel dagen?</label>
+      <div><label class="f">How many days?</label>
         <div class="chips">${[7,14,21,30].map(n => `<button type="button" class="chip ${f.days===n?'on':''}" onclick="S.form.days=${n};render()">${n}</button>`).join('')}
-        <input class="t" style="width:96px;padding:8px 12px" type="number" min="1" max="365" inputmode="numeric" value="${[7,14,21,30].includes(f.days)?'':f.days}" placeholder="Anders" onchange="S.form.days=Math.max(1,Math.min(365,parseInt(this.value)||7));render()"></div></div>
-      <div><label class="f">Wanneer begin je?</label>
-        <div class="chips"><button type="button" class="chip ${f.start===t?'on':''}" onclick="S.form.start='${t}';render()">Vandaag</button><button type="button" class="chip ${f.start===tm?'on':''}" onclick="S.form.start='${tm}';render()">Morgen</button>
+        <input class="t" style="width:96px;padding:8px 12px" type="number" min="1" max="365" inputmode="numeric" value="${[7,14,21,30].includes(f.days)?'':f.days}" placeholder="Other" onchange="S.form.days=Math.max(1,Math.min(365,parseInt(this.value)||7));render()"></div></div>
+      <div><label class="f">When do you start?</label>
+        <div class="chips"><button type="button" class="chip ${f.start===t?'on':''}" onclick="S.form.start='${t}';render()">Today</button><button type="button" class="chip ${f.start===tm?'on':''}" onclick="S.form.start='${tm}';render()">Tomorrow</button>
         <input class="t" style="width:auto;padding:8px 12px" type="date" min="${t}" value="${f.start}" onchange="if(this.value){S.form.start=this.value;render()}"></div></div>
-      <div><label class="f">Jokers <span class="hint">(dagen waarop het wel mag of niet hoeft)</span></label>
-        <div class="stepper"><button type="button" onclick="S.form.jokers=Math.max(0,S.form.jokers-1);render()" aria-label="Minder">−</button><b>${f.jokers}</b><button type="button" onclick="S.form.jokers=Math.min(10,S.form.jokers+1);render()" aria-label="Meer">+</button></div></div>
+      <div><label class="f">Jokers <span class="hint">(days off, when it’s allowed or not needed)</span></label>
+        <div class="stepper"><button type="button" onclick="S.form.jokers=Math.max(0,S.form.jokers-1);render()" aria-label="Fewer">−</button><b>${f.jokers}</b><button type="button" onclick="S.form.jokers=Math.min(10,S.form.jokers+1);render()" aria-label="More">+</button></div></div>
     </div>
     ${f.err ? `<div class="err">${esc(f.err)}</div>` : ''}
-    <button class="btn red block" id="savebtn">Maak challenge</button>
+    <button class="btn red block" id="savebtn">Create challenge</button>
   </form>`;
 }
 async function saveNew(ev){
   ev.preventDefault(); const f = S.form;
-  if (!f.title.trim()){ f.err = 'Geef je challenge een naam.'; render(); return }
+  if (!f.title.trim()){ f.err = 'Give your challenge a name.'; render(); return }
   $('#savebtn').disabled = true;
-  try { const id = await api.createChallenge({ title:f.title.trim(), description:f.description.trim(), days:f.days, start:f.start, jokers:f.jokers }); await reload(); openChallenge(id); showInvite() }
+  try { const id = await api.createChallenge({ title:f.title.trim(), description:f.description.trim(), days:f.days, start:f.start, jokers:f.jokers }); await reload(); await openChallenge(id); setTab('uitnodigen') }
   catch(e){ f.err = nice(e); render() }
 }
 
 function viewJoin(){
-  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';render()">←</button><h2>Meedoen met een code</h2></div>
+  return `<div class="top"><button class="iconbtn" aria-label="Back" onclick="S.view='home';render()">←</button><h2>Join with a code</h2></div>
   <form class="card stack" onsubmit="event.preventDefault();joinCode($('#jc').value)">
-    <div><label class="f" for="jc">Code</label><input class="t up" id="jc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Bijv. K7MX2P" style="font-size:24px;letter-spacing:.1em;font-weight:800"></div>
+    <div><label class="f" for="jc">Code</label><input class="t up" id="jc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="E.g. K7MX2P" style="font-size:24px;letter-spacing:.1em;font-weight:800"></div>
     ${S.joinErr ? `<div class="err">${esc(S.joinErr)}</div>` : ''}
-    <button class="btn red block">Doe mee!</button>
+    <button class="btn red block">Join!</button>
   </form>`;
 }
 async function joinCode(code){
-  try { const id = await api.join(code); clearInvite(); closeSheet(); await reload(); openChallenge(id); toast('Je doet mee!') }
+  try { const id = await api.join(code); clearInvite(); closeSheet(); await reload(); openChallenge(id); toast('You’re in!') }
   catch(e){ if (S.view==='join'){ S.joinErr = nice(e); render() } else toast(nice(e)) }
 }
 function showJoinSheet(code, p){
-  sheet(`<div class="center">${mascot(80)}</div><h3 class="center">Je bent uitgenodigd!</h3>
-    ${p ? `<div class="card flat center"><b style="font-size:20px">${esc(p.title)}</b><div class="muted small">${p.days} dagen · start ${fmtDay(p.start_date)}${p.jokers?` · ${p.jokers} jokers`:''}</div></div>` : `<p class="center">Code <b>${esc(code)}</b></p>`}
-    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="joinCode('${esc(code)}')">Doe mee!</button><button class="btn block" onclick="clearInvite();closeSheet()">Nu niet</button></div>`);
+  sheet(`<div class="center">${mascot(80)}</div><h3 class="center">You’re invited!</h3>
+    ${p ? `<div class="card flat center"><b style="font-size:20px">${esc(p.title)}</b><div class="muted small">${p.days} days · starts ${fmtDay(p.start_date)}${p.jokers?` · ${p.jokers} jokers`:''}</div></div>` : `<p class="center">Code <b>${esc(code)}</b></p>`}
+    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="joinCode('${esc(code)}')">Join!</button><button class="btn block" onclick="clearInvite();closeSheet()">Not now</button></div>`);
 }
 
 /* ---------- challenge ---------- */
-async function openChallenge(id){ S.cid = id; S.view = 'challenge'; S.tab = 'vandaag'; S.cheers = []; render(); window.scrollTo(0,0) }
-async function setTab(t){ S.tab = t; render(); if (t==='cheers'){ await loadCheers(); render() } }
+async function openChallenge(id){ S.cid = id; S.view = 'challenge'; S.tab = 'challenge'; S.cheers = []; render(); window.scrollTo(0,0); await loadCheers(); render() }
+function setTab(t){ S.tab = t; render() }
 
 function viewChallenge(){
   const c = cur(); if (!c){ S.view='home'; return viewHome() }
   const tab = S.tab;
-  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';S.cid=null;reload()">←</button><h2>${esc(c.title)}</h2><button class="iconbtn" aria-label="Uitnodigen" onclick="showInvite()">+</button></div>
-  <div class="tabs">${[['vandaag','Vandaag'],['overzicht','Overzicht'],['cheers','Cheers']].map(([k,l]) => `<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>
-  ${tab==='vandaag' ? tabToday(c) : tab==='overzicht' ? tabOverview(c) : tabCheers(c)}`;
+  return `<div class="top"><button class="iconbtn" aria-label="Back" onclick="S.view='home';S.cid=null;reload()">←</button><h2>${esc(c.title)}</h2></div>
+  <div class="tabs">${[['challenge','Challenge'],['uitnodigen','Invite']].map(([k,l]) => `<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>
+  ${tab==='uitnodigen' ? tabInvite(c) : tabChallenge(c)}`;
 }
 
 function statusIcon(st, extra=''){
@@ -501,37 +504,8 @@ function statusIcon(st, extra=''){
   return `<span class="d st miss ${extra}"></span>`;
 }
 
-function tabToday(c){
-  const me = api.me, d = dayNow(c), ph = phase(c), st = statsFor(c, me.id), mine = (c.checks[me.id]||{})[d];
-  let main;
-  if (ph==='before') main = `<div class="card center stack">${mascot(90)}<h3>Start over ${1-d} ${1-d===1?'dag':'dagen'}</h3><p class="muted" style="margin:0">Op ${fmtDay(c.start_date)} begint dag 1. Nodig alvast iemand uit.</p></div>`;
-  else if (ph==='ended') main = `<div class="card butter center stack">${mascot(100)}<h3 style="font-size:30px">Klaar!</h3><p style="margin:0">Je haalde <b>${st.total} van ${c.days}</b> dagen${st.joker?` (met ${st.joker} ${st.joker===1?'joker':'jokers'})`:''}.</p></div>`;
-  else main = `<div class="card center">
-      <div class="daynum">Dag ${d}<small> / ${c.days}</small></div>
-      <div class="muted small" style="margin-top:4px">${fmtDay(todayStr())}</div>
-      ${mine ? `<div class="bigcheck done">${mine==='done' ? ICON.check+'Gelukt!' : ICON.star+'Joker'}</div>
-               <p style="margin:6px 0 0;font-weight:600">${mine==='done' ? 'Goed bezig!' : 'Joker ingezet. Morgen weer.'}</p>
-               <button class="link small" onclick="setCheck(${d}, null)">Toch niet</button>`
-             : `<button class="bigcheck" onclick="setCheck(${d}, 'done')">${ICON.check}Gelukt!</button>
-               <p class="muted small" style="margin:6px 0 0">Tik als het vandaag gelukt is.</p>
-               ${c.jokers ? `<button class="btn butter sm" style="margin-top:10px" ${st.jokersLeft?'':'disabled'} onclick="setCheck(${d}, 'joker')">Joker inzetten (${st.jokersLeft} over)</button>` : ''}`}
-    </div>`;
-  const others = c.members.filter(m => m.id !== me.id);
-  const dd = Math.min(Math.max(d,1), c.days);
-  const rest = others.length ? `<div class="card"><h3 style="margin-bottom:4px">${ph==='running'?'De rest vandaag':'De rest'}</h3>
-      ${others.map(m => { const s = (c.checks[m.id]||{})[dd], ss = statsFor(c, m.id);
-        return `<div class="person">${ph==='running' ? statusIcon(s) : `<span class="av c2" style="margin:0">${esc(initials(m.name))}</span>`}<div class="grow"><b>${esc(m.name)}</b><div class="small muted">${ph==='running' ? (s==='done'?'Gelukt!':s==='joker'?'Joker':'Nog niet') + ' · ' : ''}${ss.total} van ${c.days}</div></div><button class="btn sm" onclick="openCam({to:'${m.id}'})">${ICON.cam} Cheer</button></div>` }).join('')}
-    </div>`
-    : `<div class="card butter flat center stack"><b>Nog alleen jij</b><p style="margin:0" class="small">Nodig iemand uit om samen te doen.</p><button class="btn ink sm" onclick="showInvite()">Nodig iemand uit</button></div>`;
-  const missed = ph==='running' && d>1 && [...Array(d-1)].some((_,i) => !(c.checks[me.id]||{})[i+1])
-    ? `<p class="small muted center" style="margin:0">Een dag vergeten af te vinken? Tik op die dag in <button class="link small" onclick="setTab('overzicht')">Overzicht</button>.</p>` : '';
-  return `<div class="stack">${main}${missed}${rest}
-    ${ph!=='ended' ? `<div class="row"><button class="btn grow" onclick="showReminder()">Herinnering</button><button class="btn grow" onclick="showInvite()">Uitnodigen</button></div>` : ''}
-  </div>`;
-}
-
-function tabOverview(c){
-  const me = api.me, d = dayNow(c);
+function tabChallenge(c){
+  const me = api.me, d = dayNow(c), ph = phase(c);
   const ms = c.members.slice().sort((a,b) => (b.id===me.id) - (a.id===me.id) || statsFor(c,b.id).total - statsFor(c,a.id).total);
   const cards = ms.map((m,i) => {
     const s = statsFor(c, m.id), own = m.id===me.id, map = c.checks[m.id]||{};
@@ -540,30 +514,36 @@ function tabOverview(c){
       if (st) cls.push(st); else if (fut) cls.push('future'); else if (n < d) cls.push('miss');
       if (n===d) cls.push('today'); if (own && !fut) cls.push('mine');
       const inner = st==='done' ? ICON.check : st==='joker' ? ICON.star : n;
-      return `<button class="${cls.join(' ')}" aria-label="Dag ${n}" ${own && !fut ? `onclick="dayMenu(${n})"` : 'tabindex="-1"'}>${inner}</button>`;
+      return `<button class="${cls.join(' ')}" aria-label="Day ${n}" ${own && !fut ? `onclick="dayMenu(${n})"` : 'tabindex="-1"'}>${inner}</button>`;
     }).join('');
     return `<div class="card">
-      <div class="row"><span class="av c${(c.members.indexOf(m)%4)+1}" style="margin:0">${esc(initials(m.name))}</span><div class="grow"><b style="font-size:19px">${esc(m.name)}${own?' <span class="tag">jij</span>':''}</b><div class="small muted">${s.done} gelukt${c.jokers?` · ${s.joker} van ${c.jokers} jokers`:''}</div></div>
+      <div class="row"><span class="av c${(c.members.indexOf(m)%4)+1}" style="margin:0">${esc(initials(m.name))}</span><div class="grow"><b style="font-size:19px">${esc(m.name)}${own?' <span class="tag">you</span>':''}</b><div class="small muted">${s.done} done${c.jokers?` · ${s.joker} of ${c.jokers} jokers`:''}</div></div>
       ${!own ? `<button class="btn sm" aria-label="Cheer ${esc(m.name)}" onclick="openCam({to:'${m.id}'})">${ICON.cam}</button>` : ''}</div>
       <div class="bar" style="margin-top:12px"><i class="${s.total?'':'z'}" style="width:${Math.round(s.total/c.days*100)}%"></i></div>
       <div class="days">${bubbles}</div>
     </div>`;
   }).join('');
+  const status = ph==='before' ? `Starts in ${1-d} ${1-d===1?'day':'days'}` : ph==='ended' ? 'Done!' : `Day ${d} of ${c.days}`;
   return `<div class="stack">
+    <div class="center"><span class="tag" style="font-size:15px;padding:4px 14px">${status}</span></div>
     ${c.description ? `<div class="card butter flat">${esc(c.description)}</div>` : ''}
     ${cards}
-    <div class="legend"><span class="row" style="gap:6px"><span class="d done">x</span>Gelukt</span>${c.jokers?`<span class="row" style="gap:6px"><span class="d joker">x</span>Joker</span>`:''}<span class="row" style="gap:6px"><span class="d miss">x</span>Gemist</span></div>
-    <p class="small muted" style="margin:0">Tik op een van je eigen dagen om hem aan te passen.</p>
+    <div class="legend"><span class="row" style="gap:6px"><span class="d done">x</span>Done</span>${c.jokers?`<span class="row" style="gap:6px"><span class="d joker">x</span>Joker</span>`:''}<span class="row" style="gap:6px"><span class="d miss">x</span>Missed</span></div>
+    <p class="small muted" style="margin:0">Tap one of your own days to check it off or change it.</p>
+    <h3 style="font-size:26px;margin-top:26px">Cheers</h3>
+    ${cheersList(c)}
+    ${ph!=='ended' ? `<button class="btn block" onclick="showReminder()">Daily reminder</button>` : ''}
+    ${c.created_by===me.id ? `<div class="center"><button class="link small muted" onclick="askDelete()">Delete challenge</button></div>` : ''}
   </div>`;
 }
 function dayMenu(n){
   const c = cur(), me = api.me, st = (c.checks[me.id]||{})[n], s = statsFor(c, me.id);
   const date = addDays(c.start_date, n-1);
-  sheet(`<h3>Dag ${n} <span class="muted" style="font-size:18px;font-weight:600">· ${fmtDay(date)}</span></h3>
+  sheet(`<h3>Day ${n} <span class="muted" style="font-size:18px;font-weight:600">· ${fmtDay(date)}</span></h3>
     <div class="stack">
-      <button class="btn red block" ${st==='done'?'disabled':''} onclick="closeSheet();setCheck(${n},'done')">${ICON.check} Gelukt</button>
-      ${c.jokers ? `<button class="btn butter block" ${st==='joker' || (!s.jokersLeft) ? 'disabled' : ''} onclick="closeSheet();setCheck(${n},'joker')">Joker inzetten (${s.jokersLeft} over)</button>` : ''}
-      <button class="btn block" ${st?'':'disabled'} onclick="closeSheet();setCheck(${n},null)">Leegmaken</button>
+      <button class="btn red block" ${st==='done'?'disabled':''} onclick="closeSheet();setCheck(${n},'done')">${ICON.check} Done</button>
+      ${c.jokers ? `<button class="btn butter block" ${st==='joker' || (!s.jokersLeft) ? 'disabled' : ''} onclick="closeSheet();setCheck(${n},'joker')">Use a joker (${s.jokersLeft} left)</button>` : ''}
+      <button class="btn block" ${st?'':'disabled'} onclick="closeSheet();setCheck(${n},null)">Clear</button>
     </div>`);
 }
 async function setCheck(day, status){
@@ -575,54 +555,68 @@ async function setCheck(day, status){
   catch(e){ if (prev) m[day] = prev; else delete m[day]; render(); toast(nice(e)) }
 }
 
-function tabCheers(c){
-  const me = api.me, name = id => id===me.id ? 'jou' : (c.members.find(m => m.id===id)||{}).name || 'iemand';
+function cheersList(c){
+  const me = api.me, name = id => id===me.id ? 'you' : (c.members.find(m => m.id===id)||{}).name || 'someone';
   const items = S.cheers.map((x,i) => `<div class="card feed">
-      <div class="row" style="margin-bottom:10px"><b class="grow">${esc(x.from_user===me.id ? 'Jij' : name(x.from_user))} <span class="muted" style="font-weight:600">voor ${esc(x.to_user ? name(x.to_user) : 'iedereen')}</span></b><span class="small muted">${x.day?`dag ${x.day}`:''}</span></div>
-      <img src="${x.image}" alt="Cheer-foto" loading="lazy" onclick="viewCheer(${i})">
+      <div class="row" style="margin-bottom:10px"><b class="grow">${esc(x.from_user===me.id ? 'You' : name(x.from_user))} <span class="muted" style="font-weight:600">for ${esc(x.to_user ? name(x.to_user) : 'everyone')}</span></b><span class="small muted">${x.day?`day ${x.day}`:''}</span></div>
+      <img src="${x.image}" alt="Cheer photo" loading="lazy" onclick="viewCheer(${i})">
       ${x.message ? `<p style="margin:10px 0 0;font-weight:600">${esc(x.message)}</p>` : ''}
     </div>`).join('');
-  return `<div class="stack">
-    <button class="btn red block" onclick="openCam({})">${ICON.cam} Maak een cheer</button>
-    ${items || `<div class="card center stack">${mascot(80)}<h3>Nog geen cheers</h3><p class="muted" style="margin:0">Maak een foto van jezelf met een filter en moedig de anderen aan.</p></div>`}
-  </div>`;
+  return `<button class="btn red block" onclick="openCam({})">${ICON.cam} Make a cheer</button>
+    ${items || `<div class="card center"><p class="muted" style="margin:0">No cheers yet. Take a photo of yourself with a filter and cheer the others on.</p></div>`}`;
 }
 function viewCheer(i){
   const x = S.cheers[i];
-  sheet(`<img src="${x.image}" alt="Cheer-foto" style="width:100%;border-radius:16px;border:2.5px solid var(--ink)">
-    <div class="stack" style="margin-top:14px"><button class="btn red block" onclick="shareImage(S.cheers[${i}].image)">Deel of bewaar</button><button class="btn block" onclick="closeSheet()">Sluiten</button></div>`);
+  sheet(`<img src="${x.image}" alt="Cheer photo" style="width:100%;border-radius:16px;border:2.5px solid var(--ink)">
+    <div class="stack" style="margin-top:14px"><button class="btn red block" onclick="shareImage(S.cheers[${i}].image)">Share or save</button><button class="btn block" onclick="closeSheet()">Close</button></div>`);
+}
+
+function askDelete(){
+  const c = cur();
+  sheet(`<h3>Delete this challenge?</h3>
+    <p style="margin:0 0 6px"><b>${esc(c.title)}</b> will be gone for everyone, including all check-ins and cheers.</p>
+    <p class="muted small" style="margin:0">This can’t be undone.</p>
+    <div class="stack" style="margin-top:16px"><button class="btn ink block" id="delbtn" onclick="doDelete()">Yes, delete</button><button class="btn block" onclick="closeSheet()">No, keep it</button></div>`);
+}
+async function doDelete(){
+  const b = $('#delbtn'); b.disabled = true;
+  try { await api.deleteChallenge(S.cid); closeSheet(); S.cid = null; S.view = 'home'; await reload(); toast('Challenge deleted.') }
+  catch(e){ b.disabled = false; closeSheet(); toast(nice(e)) }
 }
 
 /* ---------- uitnodigen ---------- */
-function inviteUrl(c){ return location.origin + location.pathname + '?code=' + c.code }
-function showInvite(){
-  const c = cur(); if (!c) return;
-  sheet(`<h3>Nodig iemand uit</h3>
-    <p style="margin:0 0 12px">Stuur de link. Of geef deze code:</p>
-    <div class="code">${esc(c.code)}</div>
-    <div class="stack" style="margin-top:16px">
-      <button class="btn red block" onclick="shareInvite()">Deel link</button>
-      <button class="btn block" onclick="copyText(inviteUrl(cur()))">Kopieer link</button>
-    </div>`);
+function tabInvite(c){
+  const alone = c.members.length < 2;
+  return `<div class="stack">
+    <div class="card"><h3 style="margin-bottom:4px">In this challenge</h3>${c.members.map((m,i) => `<div class="person"><span class="av c${(i%4)+1}" style="margin:0">${esc(initials(m.name))}</span><b>${esc(m.name)}${m.id===api.me.id?' <span class="tag">you</span>':''}</b></div>`).join('')}</div>
+    <div class="card center stack">
+      <h3>${alone ? 'Just you so far' : 'Invite someone else'}</h3>
+      <p style="margin:0">Send the link, or share this code:</p>
+      <div class="code">${esc(c.code)}</div>
+      <button class="btn red block" onclick="shareInvite()">Share link</button>
+      <button class="btn block" onclick="copyText(inviteUrl(cur()))">Copy link</button>
+    </div>
+  </div>`;
 }
+function inviteUrl(c){ return location.origin + location.pathname + '?code=' + c.code }
 async function shareInvite(){
   const c = cur(), url = inviteUrl(c);
-  const text = `Doe je mee? "${c.title}", ${c.days} dagen${c.jokers?` met ${c.jokers} jokers`:''}. Doe mee via deze link:`;
+  const text = `Want to join me? "${c.title}", ${c.days} days${c.jokers?` with ${c.jokers} jokers`:''}. Join with this link:`;
   if (navigator.share){ try { await navigator.share({ title:'Lets', text, url }); return } catch(e){ if (e.name==='AbortError') return } }
   copyText(text + ' ' + url);
 }
 async function copyText(t){
-  try { await navigator.clipboard.writeText(t); toast('Gekopieerd!') }
-  catch(e){ prompt('Kopieer deze tekst:', t) }
+  try { await navigator.clipboard.writeText(t); toast('Copied!') }
+  catch(e){ prompt('Copy this text:', t) }
 }
 
 /* ---------- herinnering (agendabestand) ---------- */
 function showReminder(){
-  sheet(`<h3>Dagelijkse herinnering</h3>
-    <p style="margin:0 0 12px">Je krijgt elke dag een seintje van je agenda, tot het eind van de challenge.</p>
-    <label class="f" for="rt">Hoe laat?</label>
+  sheet(`<h3>Daily reminder</h3>
+    <p style="margin:0 0 12px">Your calendar will nudge you every day until the challenge ends.</p>
+    <label class="f" for="rt">What time?</label>
     <input class="t" id="rt" type="time" value="20:00" style="font-size:22px;font-weight:800">
-    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="makeIcs($('#rt').value)">Zet in mijn agenda</button><button class="btn block" onclick="closeSheet()">Sluiten</button></div>`);
+    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="makeIcs($('#rt').value)">Add to my calendar</button><button class="btn block" onclick="closeSheet()">Close</button></div>`);
 }
 function makeIcs(time){
   const c = cur(); const [hh,mm] = (time||'20:00').split(':');
@@ -635,13 +629,13 @@ function makeIcs(time){
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lets//NL','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:doemee-'+c.id+'-'+Date.now()+'@doemee','DTSTAMP:'+stamp,
     `DTSTART:${startD}T${hh}${mm}00`,'DURATION:PT10M',`RRULE:FREQ=DAILY;COUNT=${count}`,
-    'SUMMARY:'+icsEsc('Lets: '+c.title+' afvinken'),'DESCRIPTION:'+icsEsc('Vink af in de app: '+url),
-    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Tijd om af te vinken!'),'TRIGGER:PT0M','END:VALARM',
+    'SUMMARY:'+icsEsc('Lets: '+c.title+''),'DESCRIPTION:'+icsEsc('Check it off in the app: '+url),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Time to check it off!'),'TRIGGER:PT0M','END:VALARM',
     'END:VEVENT','END:VCALENDAR'].join('\r\n');
   const blob = new Blob([ics], { type:'text/calendar' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'herinnering.ics';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000);
-  closeSheet(); toast('Open het bestand om het aan je agenda toe te voegen.');
+  closeSheet(); toast('Open the file to add it to your calendar.');
 }
 
 /* ---------- sheet, toast, confetti ---------- */
@@ -701,11 +695,55 @@ function sparkle(ctx, x, y, s){ ctx.beginPath(); ctx.moveTo(x, y-s); ctx.lineTo(
 function rays(ctx, x, y, r1, r2, n, a0=0){ ctx.beginPath(); for (let i=0;i<n;i++){ const a = a0 + i*Math.PI*2/n; ctx.moveTo(x+Math.cos(a)*r1, y+Math.sin(a)*r1); ctx.lineTo(x+Math.cos(a)*r2, y+Math.sin(a)*r2) } ctx.stroke() }
 function wrapText(ctx, text, maxW){ const words = text.split(/\s+/); const lines = []; let line = ''; for (const w of words){ const t = line ? line+' '+w : w; if (ctx.measureText(t).width > maxW && line){ lines.push(line); line = w } else line = t } if (line) lines.push(line); return lines }
 
-const faceBox = (W,H) => ({ cx:W/2, cy:H*.45, rx:W*.26, ry:H*.25 });
-function drawGuide(ctx,W,H){ const g = faceBox(W,H); ctx.save(); ctx.setLineDash([W*.025, W*.02]); ctx.lineWidth = W/150; ctx.strokeStyle = 'rgba(255,251,243,.9)'; ctx.beginPath(); ctx.ellipse(g.cx, g.cy, g.rx, g.ry, 0, 0, 7); ctx.stroke(); ctx.restore(); chunky(ctx, 'Gezicht in het rondje', W/2, g.cy + g.ry + H*.035, W*.035, PAPER, { stroke:INK, sw:W*.008 }) }
+const faceBox = (W,H) => {
+  const f = CAM.face;
+  if (!f){
+    const cx = W/2, cy = H*.45, rx = W*.26, ry = H*.25, ey = cy - ry*.18;
+    return { cx, cy, rx, ry, angle:0, pivot:{ x:cx, y:ey }, eyes:[{ x:cx-rx*.42, y:ey }, { x:cx+rx*.42, y:ey }], er:rx*.36, nose:{ x:cx, y:cy+ry*.18 }, found:false };
+  }
+  const l = { x:f.l.x*W, y:f.l.y*H }, r = { x:f.r.x*W, y:f.r.y*H }, n = { x:f.nose.x*W, y:f.nose.y*H };
+  const d = Math.hypot(r.x-l.x, r.y-l.y), angle = Math.atan2(r.y-l.y, r.x-l.x), mid = { x:(l.x+r.x)/2, y:(l.y+r.y)/2 };
+  const cs = Math.cos(-angle), sn = Math.sin(-angle), nl = { x:mid.x + (n.x-mid.x)*cs - (n.y-mid.y)*sn, y:mid.y + (n.x-mid.x)*sn + (n.y-mid.y)*cs };
+  const rx = d*1.19, ry = d*1.43;
+  return { cx:mid.x, cy:mid.y + ry*.18, rx, ry, angle, pivot:mid, eyes:[l, r], er:d*.52, nose:{ x:nl.x, y:nl.y + d*.05 }, found:true };
+};
+function withFace(ctx, g, fn){ ctx.save(); ctx.translate(g.pivot.x, g.pivot.y); ctx.rotate(g.angle); ctx.translate(-g.pivot.x, -g.pivot.y); fn(); ctx.restore() }
+
+/* gezichtsherkenning (MediaPipe, draait op de telefoon zelf) */
+const FACE = { fd:null, ready:false, busy:false, loading:null, cb:null };
+function faceLoad(){
+  if (FACE.loading) return FACE.loading;
+  const base = window.LETS_FACE_BASE || 'https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4.1646425229/';
+  FACE.loading = loadScript(base + 'face_detection.js').then(async () => {
+    const fd = new window.FaceDetection({ locateFile: f => base + f });
+    fd.setOptions({ model:'short', minDetectionConfidence:0.5 });
+    fd.onResults(r => { const cb = FACE.cb; FACE.cb = null; if (cb) cb(r) });
+    await fd.initialize(); FACE.fd = fd; FACE.ready = true;
+  }).catch(e => console.warn('Face detection unavailable', e));
+  return FACE.loading;
+}
+function faceDetect(img){
+  return new Promise(res => {
+    if (!FACE.ready) return res(null);
+    const t = setTimeout(() => { FACE.cb = null; res(null) }, 4000);
+    FACE.cb = r => { clearTimeout(t); res(r) };
+    FACE.fd.send({ image:img }).catch(() => { clearTimeout(t); res(null) });
+  });
+}
+function toFace(r){
+  const d = r && r.detections && r.detections[0]; if (!d || !d.landmarks || d.landmarks.length < 4) return null;
+  const L = d.landmarks, e = [L[0], L[1]].sort((a,b) => a.x - b.x);
+  return { l:{ x:e[0].x, y:e[0].y }, r:{ x:e[1].x, y:e[1].y }, nose:{ x:L[2].x, y:L[2].y } };
+}
+function smoothFace(prev, f, a=.5){
+  if (!prev) return f; const m = (p,q) => ({ x:p.x + (q.x-p.x)*a, y:p.y + (q.y-p.y)*a });
+  return { l:m(prev.l,f.l), r:m(prev.r,f.r), nose:m(prev.nose,f.nose) };
+}
+const needsFace = () => !!FILTERS[CAM.filter].guide;
+function drawGuide(ctx,W,H){ const g = faceBox(W,H); if (g.found) return; ctx.save(); ctx.setLineDash([W*.025, W*.02]); ctx.lineWidth = W/150; ctx.strokeStyle = 'rgba(255,251,243,.9)'; ctx.beginPath(); ctx.ellipse(g.cx, g.cy, g.rx, g.ry, 0, 0, 7); ctx.stroke(); ctx.restore(); chunky(ctx, 'Put your face in the circle', W/2, g.cy + g.ry + H*.035, W*.035, PAPER, { stroke:INK, sw:W*.008 }) }
 
 const FILTERS = [
-  { id:'puur', name:'Puur', dot:PAPER, ico:'○', fn(){} },
+  { id:'puur', name:'Plain', dot:PAPER, ico:'○', fn(){} },
 
   { id:'poster', name:'Poster', dot:RED, ico:'●', fn(ctx,W,H){
       const a = hex(MAROON).map(v=>v*.55), b = hex(RED), c = hex(CREAM);
@@ -713,7 +751,7 @@ const FILTERS = [
       chunky(ctx, 'KEEP GOING!', W*.5, H*.9, W*.1, CREAM, { stroke:INK, sw:W*.018, rot:-.05 });
   }},
 
-  { id:'krant', name:'Krant', dot:'#bbb', ico:'▦', fn(ctx,W,H){
+  { id:'krant', name:'Paper', dot:'#bbb', ico:'▦', fn(ctx,W,H){
       const im = ctx.getImageData(0,0,W,H).data; ctx.fillStyle = CREAM; ctx.fillRect(0,0,W,H); ctx.fillStyle = INK;
       const step = Math.max(5, W/80), top = H*.2;
       for (let y=top+step/2; y<H; y+=step) for (let x=step/2; x<W; x+=step){
@@ -725,23 +763,23 @@ const FILTERS = [
       chunky(ctx, 'NAILED IT!', W/2, H*.155, W*.1, INK);
   }},
 
-  { id:'kat', name:'Kat', dot:PINK, ico:'🐱', guide:true, fn(ctx,W,H){
+  { id:'kat', name:'Cat', dot:PINK, ico:'🐱', guide:true, fn(ctx,W,H){
       pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]*1.04+8,1.06); d[i+1]=contrast(d[i+1]+2,1.06); d[i+2]=contrast(d[i+2]*.96,1.06) });
-      const g = faceBox(W,H); inkStyle(ctx,W,1.3);
+      const g = faceBox(W,H); withFace(ctx, g, () => { inkStyle(ctx,W,1.3);
       [-1,1].forEach(s => {
-        const bx = g.cx + s*g.rx*.62, by = g.cy - g.ry*.92;
+        const bx = g.cx + s*g.rx*.62, by = g.cy - g.ry*.8;
         ctx.beginPath(); ctx.moveTo(bx - s*g.rx*.42, by + g.ry*.1); ctx.quadraticCurveTo(bx + s*g.rx*.05, by - g.ry*.75, bx + s*g.rx*.22, by - g.ry*.62); ctx.quadraticCurveTo(bx + s*g.rx*.42, by - g.ry*.2, bx + s*g.rx*.38, by + g.ry*.18); ctx.closePath();
         ctx.fillStyle = PAPER; ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx - s*g.rx*.2, by + g.ry*.04); ctx.quadraticCurveTo(bx + s*g.rx*.08, by - g.ry*.45, bx + s*g.rx*.18, by - g.ry*.4); ctx.quadraticCurveTo(bx + s*g.rx*.26, by - g.ry*.1, bx + s*g.rx*.22, by + g.ry*.08); ctx.closePath();
         ctx.fillStyle = PINK; ctx.fill();
       });
-      const nx = g.cx, ny = g.cy + g.ry*.18, ns = g.rx*.16;
+      const nx = g.nose.x, ny = g.nose.y, ns = g.rx*.16;
       ctx.beginPath(); ctx.moveTo(nx-ns, ny-ns*.5); ctx.quadraticCurveTo(nx, ny-ns*.8, nx+ns, ny-ns*.5); ctx.quadraticCurveTo(nx+ns*.3, ny+ns*.6, nx, ny+ns*.7); ctx.quadraticCurveTo(nx-ns*.3, ny+ns*.6, nx-ns, ny-ns*.5); ctx.closePath();
       ctx.fillStyle = PINK; ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(nx, ny+ns*.7); ctx.lineTo(nx, ny+ns*1.4); ctx.moveTo(nx-ns*1.2, ny+ns*1.8); ctx.quadraticCurveTo(nx-ns*.5, ny+ns*2.1, nx, ny+ns*1.4); ctx.quadraticCurveTo(nx+ns*.5, ny+ns*2.1, nx+ns*1.2, ny+ns*1.8); ctx.stroke();
       inkStyle(ctx,W,.9);
       [-1,1].forEach(s => [-.35,0,.35].forEach(t => { ctx.beginPath(); ctx.moveTo(nx + s*ns*1.7, ny + ns*.6 + t*ns*.8); ctx.quadraticCurveTo(nx + s*g.rx*.75, ny + ns*.3 + t*ns*1.6, nx + s*g.rx*1.15, ny + t*ns*3); ctx.stroke() }));
-      ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(g.cx - g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.arc(g.cx + g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.globalAlpha = .45; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(g.cx - g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.arc(g.cx + g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.globalAlpha = .45; ctx.fill(); ctx.globalAlpha = 1; });
       chunky(ctx, 'PURRFECT!', W/2, H*.9, W*.11, PAPER, { stroke:INK, sw:W*.02, rot:-.04 });
   }},
 
@@ -758,19 +796,20 @@ const FILTERS = [
         ctx.restore(); }
   }},
 
-  { id:'kroon', name:'Kroon', dot:BUTTER, ico:'♛', fn(ctx,W,H){
+  { id:'kroon', name:'Crown', dot:BUTTER, ico:'♛', guide:true, fn(ctx,W,H){
       pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]*1.03+6,1.08); d[i+1]=contrast(d[i+1],1.08); d[i+2]=contrast(d[i+2]*.95,1.08) });
-      const cx = W/2, by = H*.2, w = W*.38, h = W*.2; inkStyle(ctx,W,1.3);
+      const g = faceBox(W,H); ctx.save(); ctx.translate(g.pivot.x, g.pivot.y); ctx.rotate(g.angle); ctx.translate(-g.pivot.x, -g.pivot.y);
+      const cx = g.cx, by = g.cy - g.ry*.8, w = g.rx*1.35, h = w*.53; inkStyle(ctx,W,1.3);
       ctx.beginPath(); ctx.moveTo(cx-w/2, by); ctx.lineTo(cx-w/2-w*.04, by-h); ctx.lineTo(cx-w*.22, by-h*.48); ctx.lineTo(cx, by-h*1.18); ctx.lineTo(cx+w*.22, by-h*.48); ctx.lineTo(cx+w/2+w*.04, by-h); ctx.lineTo(cx+w/2, by); ctx.closePath();
       ctx.fillStyle = BUTTER; ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx-w/2+w*.03, by-h*.2); ctx.lineTo(cx+w/2-w*.03, by-h*.2); ctx.stroke();
       [[cx-w/2-w*.04, by-h],[cx, by-h*1.18],[cx+w/2+w*.04, by-h]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,W*.022,0,7); ctx.fillStyle = RED; ctx.fill(); ctx.stroke() });
       ctx.beginPath(); ctx.arc(cx, by-h*.48, W*.02, 0, 7); ctx.fillStyle = RED; ctx.fill(); ctx.stroke();
-      inkStyle(ctx,W,1); sparkle(ctx, cx-w*.85, by-h*.7, W*.03); sparkle(ctx, cx+w*.85, by-h*.4, W*.025); sparkle(ctx, cx+w*.7, by-h*1.2, W*.02);
+      inkStyle(ctx,W,1); sparkle(ctx, cx-w*.85, by-h*.7, W*.03); sparkle(ctx, cx+w*.85, by-h*.4, W*.025); sparkle(ctx, cx+w*.7, by-h*1.2, W*.02); ctx.restore();
       banner(ctx, W, 'CHAMPION OF THE DAY', H*.9, PAPER, INK, W*.058);
   }},
 
-  { id:'hartjes', name:'Hartjes', dot:PINK, ico:'♥', fn(ctx,W,H){
+  { id:'hartjes', name:'Hearts', dot:PINK, ico:'♥', fn(ctx,W,H){
       const p = hex(PINK); pixels(ctx,W,H,(d,i) => { for (let k=0;k<3;k++) d[i+k] = clamp(d[i+k]*.8 + p[k]*.22 + 10) });
       const R = rng(3); inkStyle(ctx,W,1);
       for (let n=0; n<16; n++){
@@ -779,7 +818,7 @@ const FILTERS = [
         ctx.save(); ctx.translate(x,y); ctx.rotate((R()-.5)*.7); heartPath(ctx,0,0,s); if (n%3) { ctx.fillStyle = n%2 ? RED : PAPER; ctx.fill() } ctx.stroke(); ctx.restore(); }
   }},
 
-  { id:'ballon', name:'Ballon', dot:'#888', ico:'💬', fn(ctx,W,H,o){
+  { id:'ballon', name:'Bubble', dot:'#888', ico:'💬', fn(ctx,W,H,o){
       pixels(ctx,W,H,(d,i) => { const v = contrast(lum(d,i)*255, 1.45); d[i]=d[i+1]=d[i+2]=v });
       const txt = (o.text || 'YOU GOT THIS!').toUpperCase(); let size = W*.075; ctx.font = FONT(size);
       let lines = wrapText(ctx, txt, W*.6); while (lines.length > 3 && size > W*.04){ size *= .88; ctx.font = FONT(size); lines = wrapText(ctx, txt, W*.6) }
@@ -808,23 +847,24 @@ const FILTERS = [
       ctx.fillStyle = BUTTER; inkStyle(ctx,W,1); starPath(ctx, W*.84, H*.13, W*.06); ctx.fill(); ctx.stroke(); starPath(ctx, W*.14, H*.72, W*.04); ctx.fill(); ctx.stroke();
   }},
 
-  { id:'ogen', name:'Grote ogen', dot:BUTTER, ico:'👀', guide:true, fn(ctx,W,H){
-      const g = faceBox(W,H), r = g.rx*.7, ey = g.cy - g.ry*.18;
+  { id:'ogen', name:'Big eyes', dot:BUTTER, ico:'👀', guide:true, fn(ctx,W,H){
+      const g = faceBox(W,H), r = g.er;
       const im = ctx.getImageData(0,0,W,H), src = new Uint8ClampedArray(im.data), d = im.data;
-      [g.cx - g.rx*.42, g.cx + g.rx*.42].forEach(ex => {
+      g.eyes.forEach(({ x:ex, y:ey }) => {
         const x0 = Math.max(0, ex-r|0), x1 = Math.min(W-1, ex+r|0), y0 = Math.max(0, ey-r|0), y1 = Math.min(H-1, ey+r|0);
         for (let y=y0; y<=y1; y++) for (let x=x0; x<=x1; x++){
           const dx = x-ex, dy = y-ey, dist = Math.sqrt(dx*dx+dy*dy); if (dist >= r) continue;
           const t = dist/r, k = 1 - .82*Math.pow(1-t,1.5), sx = Math.round(ex + dx*k), sy = Math.round(ey + dy*k);
+          if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
           const o = (y*W+x)*4, p = (sy*W+sx)*4; d[o]=src[p]; d[o+1]=src[p+1]; d[o+2]=src[p+2];
         }
       });
       ctx.putImageData(im,0,0);
-      inkStyle(ctx,W,1); sparkle(ctx, g.cx - g.rx*1.05, ey - g.ry*.35, W*.03); sparkle(ctx, g.cx + g.rx*1.08, ey - g.ry*.45, W*.025); sparkle(ctx, g.cx + g.rx*1.2, ey + g.ry*.05, W*.018);
+      inkStyle(ctx,W,1); withFace(ctx, g, () => { const ey = g.pivot.y; sparkle(ctx, g.cx - g.rx*1.05, ey - g.ry*.35, W*.03); sparkle(ctx, g.cx + g.rx*1.08, ey - g.ry*.45, W*.025); sparkle(ctx, g.cx + g.rx*1.2, ey + g.ry*.05, W*.018) });
       banner(ctx, W, 'EYES ON THE PRIZE!', H*.9, BUTTER, INK, W*.06);
   }},
 
-  { id:'applaus', name:'Applaus', dot:RED, ico:'👏', fn(ctx,W,H){
+  { id:'applaus', name:'Applause', dot:RED, ico:'👏', fn(ctx,W,H){
       pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]+8,1.1); d[i+1]=contrast(d[i+1]+3,1.1); d[i+2]=contrast(d[i+2]-4,1.1) });
       const hand = (x, y, s, rot, flip) => {
         ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(flip, 1); inkStyle(ctx,W,1.3); ctx.fillStyle = PAPER;
@@ -845,7 +885,7 @@ const CAM = { stream:null, video:null, raw:null, filter:1, to:null, day:null, ci
 function openCam({ to=null }){
   const c = cur();
   CAM.to = to; CAM.cid = c ? c.id : null; CAM.day = c && phase(c)==='running' ? dayNow(c) : (c && phase(c)==='ended' ? c.days : null);
-  CAM.raw = null; CAM.msg = '';
+  CAM.raw = null; CAM.msg = ''; CAM.face = null; CAM.lost = 0; faceLoad();
   $('#cam').classList.remove('hide'); document.body.style.overflow = 'hidden';
   camRender(); startStream();
 }
@@ -875,8 +915,12 @@ function loop(){
   if (cv && v.videoWidth){
     tmpLive = tmpLive || document.createElement('canvas'); tmpLive.width = cv.width; tmpLive.height = cv.height;
     drawCover(tmpLive.getContext('2d'), v, v.videoWidth, v.videoHeight, cv.width, cv.height, true);
+    if (needsFace() && FACE.ready && !FACE.busy){
+      FACE.busy = true;
+      faceDetect(tmpLive).then(r => { FACE.busy = false; const f = toFace(r); if (f){ CAM.face = smoothFace(CAM.face, f); CAM.lost = 0 } else if (++CAM.lost > 6) CAM.face = null });
+    }
     compose(cv, tmpLive);
-    if (FILTERS[CAM.filter].guide) drawGuide(cv.getContext('2d'), cv.width, cv.height);
+    if (needsFace()) drawGuide(cv.getContext('2d'), cv.width, cv.height);
   }
   CAM.raf = requestAnimationFrame(loop);
 }
@@ -884,14 +928,23 @@ function snap(){
   const v = CAM.video; if (!v || !v.videoWidth) return;
   const raw = document.createElement('canvas'); raw.width = 720; raw.height = 900;
   drawCover(raw.getContext('2d'), v, v.videoWidth, v.videoHeight, 720, 900, true);
-  CAM.raw = raw; cancelAnimationFrame(CAM.raf); camRender();
+  CAM.raw = raw; cancelAnimationFrame(CAM.raf); camRender(); findFaceInStill();
+}
+async function findFaceInStill(){
+  if (!FACE.loading) faceLoad();
+  await Promise.race([FACE.loading, new Promise(r => setTimeout(r, 8000))]);
+  for (let i=0; FACE.busy && i<40; i++) await new Promise(r => setTimeout(r, 50));
+  const raw = CAM.raw; if (!raw || !FACE.ready) return;
+  FACE.busy = true; const f = toFace(await faceDetect(raw)); FACE.busy = false;
+  if (CAM.raw !== raw) return;
+  CAM.face = f; redrawStill();
 }
 function pickFile(input){
   const f = input.files && input.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => {
     const raw = document.createElement('canvas'); raw.width = 720; raw.height = 900;
     drawCover(raw.getContext('2d'), img, img.naturalWidth, img.naturalHeight, 720, 900, false);
-    CAM.raw = raw; URL.revokeObjectURL(img.src); camRender();
+    CAM.raw = raw; URL.revokeObjectURL(img.src); CAM.face = null; camRender(); findFaceInStill();
   }; img.src = URL.createObjectURL(f);
 }
 function redrawStill(){ const cv = $('#stagecv'); if (cv && CAM.raw) compose(cv, CAM.raw) }
@@ -904,21 +957,21 @@ function camRender(){
   const others = c ? c.members.filter(m => m.id !== me.id) : [];
   const still = !!CAM.raw;
   const W = still ? 720 : 480, H = still ? 900 : 600;
-  const who = canSend ? `<div class="chips" style="justify-content:center">${others.map(m => `<button class="chip ${CAM.to===m.id?'on':''}" onclick="CAM.to='${m.id}';camRender()">${esc(m.name)}</button>`).join('')}<button class="chip ${!CAM.to?'on':''}" onclick="CAM.to=null;camRender()">Iedereen</button></div>` : '';
+  const who = canSend ? `<div class="chips" style="justify-content:center">${others.map(m => `<button class="chip ${CAM.to===m.id?'on':''}" onclick="CAM.to='${m.id}';camRender()">${esc(m.name)}</button>`).join('')}<button class="chip ${!CAM.to?'on':''}" onclick="CAM.to=null;camRender()">Everyone</button></div>` : '';
   $('#cam').innerHTML = `<div class="camin">
-    <div class="row"><button class="iconbtn" aria-label="Sluiten" onclick="closeCam()">✕</button><h2 class="grow center" style="font-size:22px">Cheer${CAM.to && c ? ' voor ' + esc((c.members.find(m=>m.id===CAM.to)||{}).name||'') : ''}</h2><span style="width:44px"></span></div>
+    <div class="row"><button class="iconbtn" aria-label="Close" onclick="closeCam()">✕</button><h2 class="grow center" style="font-size:22px">Cheer${CAM.to && c ? ' for ' + esc((c.members.find(m=>m.id===CAM.to)||{}).name||'') : ''}</h2><span style="width:44px"></span></div>
     ${still ? who : ''}
     <div class="stage">
       <canvas id="stagecv" width="${W}" height="${H}"></canvas>
-      ${!still && !CAM.live ? `<div class="empty">${mascot(80)}<b>Maak een foto van jezelf</b>
-        <label class="btn red">${ICON.cam} Maak foto<input type="file" accept="image/*" capture="user" class="hide" onchange="pickFile(this)"></label>
-        <label class="btn sm">Kies uit je foto's<input type="file" accept="image/*" class="hide" onchange="pickFile(this)"></label></div>` : ''}
+      ${!still && !CAM.live ? `<div class="empty">${mascot(80)}<b>Take a photo of yourself</b>
+        <label class="btn red">${ICON.cam} Take photo<input type="file" accept="image/*" capture="user" class="hide" onchange="pickFile(this)"></label>
+        <label class="btn sm">Choose from your photos<input type="file" accept="image/*" class="hide" onchange="pickFile(this)"></label></div>` : ''}
     </div>
     <div class="filters">${FILTERS.map((f,i) => `<button class="fl ${i===CAM.filter?'on':''}" onclick="setFilter(${i})"><i style="background:${f.dot}">${f.ico}</i>${f.name}</button>`).join('')}</div>
-    ${still ? `<input class="t" id="msg" maxlength="60" placeholder="Berichtje (mag leeg)" value="${esc(CAM.msg)}" oninput="CAM.msg=this.value;redrawStill()">
-      <div class="row">${canSend ? `<button class="btn red grow" id="sendbtn" onclick="sendCheer()">Verstuur</button>` : ''}<button class="btn grow" onclick="shareImage(finalImage(.9))">${canSend?'Deel':'Deel of bewaar'}</button></div>
-      <div class="center"><button class="link" onclick="retake()">Opnieuw</button></div>`
-    : CAM.live ? `<button class="shutter" aria-label="Maak foto" onclick="snap()"></button>` : ''}
+    ${still ? `<input class="t" id="msg" maxlength="60" placeholder="Short message (optional)" value="${esc(CAM.msg)}" oninput="CAM.msg=this.value;redrawStill()">
+      <div class="row">${canSend ? `<button class="btn red grow" id="sendbtn" onclick="sendCheer()">Send</button>` : ''}<button class="btn grow" onclick="shareImage(finalImage(.9))">${canSend?'Share':'Share or save'}</button></div>
+      <div class="center"><button class="link" onclick="retake()">Retake</button></div>`
+    : CAM.live ? `<button class="shutter" aria-label="Take photo" onclick="snap()"></button>` : ''}
   </div>`;
   if (still) redrawStill();
   else if (!CAM.live){ const cv = $('#stagecv'); const x = cv.getContext('2d'); x.fillStyle = PAPER; x.fillRect(0,0,W,H) }
@@ -928,8 +981,8 @@ async function sendCheer(){
   const b = $('#sendbtn'); b.disabled = true;
   try {
     await api.sendCheer({ challenge_id:CAM.cid, to_user:CAM.to, day:CAM.day, message:CAM.msg.trim() || null, image:finalImage() });
-    closeCam(); toast('Cheer verstuurd!'); confetti();
-    if (S.view==='challenge'){ S.tab = 'cheers'; await loadCheers(); render() }
+    closeCam(); toast('Cheer sent!'); confetti();
+    if (S.view==='challenge'){ await loadCheers(); render() }
   } catch(e){ b.disabled = false; toast(nice(e)) }
 }
 async function shareImage(dataUrl){
