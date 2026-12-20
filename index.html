@@ -197,6 +197,7 @@ const logo = (sm) => `<div class="logo ${sm?'sm':''}"><span>L</span><span>e</spa
 
 /* ---------- vriendelijke foutmeldingen ---------- */
 function nice(e){
+  try { console.error('Lets fout:', e) } catch(_){}
   const m = String(e?.message || e?.code || e || '').toLowerCase();
   if (e?.code === 'confirm_email') return 'Je account is gemaakt. Bevestig eerst je e-mail en log dan in.';
   if (m.includes('invalid login')) return 'E-mailadres of wachtwoord klopt niet.';
@@ -223,7 +224,7 @@ function supaAdapter(sb){
     get me(){ return me },
     async session(){ const { data } = await sb.auth.getSession(); me = userFrom(data.session && data.session.user); return me },
     async signUp(email, password, name){
-      const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ name } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ name }, emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
       if (!data.session) throw { code:'confirm_email' };
       me = userFrom(data.user); return me;
@@ -234,11 +235,15 @@ function supaAdapter(sb){
     },
     async signOut(){ await sb.auth.signOut(); me = null },
     async listChallenges(){
-      const data = chk(await sb.from('challenges').select('*, participants(user_id, joined_at), checkins(user_id, day, status)').order('created_at', { ascending:false }));
-      const ids = [...new Set(data.flatMap(c => c.participants.map(p => p.user_id)))];
+      const cs = chk(await sb.from('challenges').select('*').order('created_at', { ascending:false }));
+      if (!cs.length) return [];
+      const ids = cs.map(c => c.id);
+      const parts = chk(await sb.from('participants').select('challenge_id,user_id,joined_at').in('challenge_id', ids));
+      const checks = chk(await sb.from('checkins').select('challenge_id,user_id,day,status').in('challenge_id', ids));
+      const uids = [...new Set(parts.map(p => p.user_id))];
       const names = {};
-      if (ids.length) chk(await sb.from('profiles').select('id,name').in('id', ids)).forEach(p => names[p.id] = p.name);
-      return data.map(c => normalize(c, c.participants, c.checkins, names));
+      if (uids.length) chk(await sb.from('profiles').select('id,name').in('id', uids)).forEach(p => names[p.id] = p.name);
+      return cs.map(c => normalize(c, parts.filter(p => p.challenge_id===c.id), checks.filter(k => k.challenge_id===c.id), names));
     },
     async cheers(cid){ return chk(await sb.from('cheers').select('*').eq('challenge_id', cid).order('created_at', { ascending:false }).limit(60)) },
     async createChallenge(d){ return chk(await sb.rpc('create_challenge', { p_title:d.title, p_description:d.description, p_days:d.days, p_start:d.start, p_jokers:d.jokers })) },
@@ -443,7 +448,7 @@ function viewNew(){
       <div><label class="f">Wanneer begin je?</label>
         <div class="chips"><button type="button" class="chip ${f.start===t?'on':''}" onclick="S.form.start='${t}';render()">Vandaag</button><button type="button" class="chip ${f.start===tm?'on':''}" onclick="S.form.start='${tm}';render()">Morgen</button>
         <input class="t" style="width:auto;padding:8px 12px" type="date" min="${t}" value="${f.start}" onchange="if(this.value){S.form.start=this.value;render()}"></div></div>
-      <div><label class="f">Jokers <span class="hint">(dagen waarop het wel mag)</span></label>
+      <div><label class="f">Jokers <span class="hint">(dagen waarop het wel mag of niet hoeft)</span></label>
         <div class="stepper"><button type="button" onclick="S.form.jokers=Math.max(0,S.form.jokers-1);render()" aria-label="Minder">−</button><b>${f.jokers}</b><button type="button" onclick="S.form.jokers=Math.min(10,S.form.jokers+1);render()" aria-label="Meer">+</button></div></div>
     </div>
     ${f.err ? `<div class="err">${esc(f.err)}</div>` : ''}
