@@ -209,9 +209,11 @@ function nice(e){
   if (m.includes('code_not_found')) return 'Deze code bestaat niet. Check even of je hem goed hebt overgenomen.';
   if (m.includes('jokers_op')) return 'Je jokers zijn op.';
   if (m.includes('day_not_allowed')) return 'Deze dag kun je (nog) niet afvinken.';
+  if (m.includes('permission denied') || e?.code === '42501') return 'De app mag de database nog niet lezen. Draai supabase-update.sql in Supabase.';
+  if (m.includes('relation') && m.includes('does not exist')) return 'De database is nog niet klaar. Draai supabase.sql in Supabase.';
   if (m.includes('fetch') || m.includes('network')) return 'Geen verbinding. Probeer het zo nog eens.';
   if (m.includes('jwt') || m.includes('not_logged_in')) return 'Je bent uitgelogd. Log opnieuw in.';
-  return 'Er ging iets mis. Probeer het nog eens.';
+  return 'Er ging iets mis. Probeer het nog eens.' + (e?.code ? ' (code ' + e.code + ')' : '');
 }
 
 /* ---------- database: Supabase ---------- */
