@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lets</title>
+<meta name="theme-color" content="#FBF3E4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lets">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --cream:#FBF3E4; --paper:#FFFBF3; --ink:#1C1714; --red:#1F8A3E; --maroon:#0E4F28;
+  --butter:#F3A6D6; --pink:#F9D2EA; --muted:#6E625A;
+  --f:"Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.4}
+body{min-height:100vh;background-image:radial-gradient(rgba(28,23,20,.07) 1.2px, transparent 1.4px);background-size:22px 22px}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.up{text-transform:uppercase}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.stack>*+*{margin-top:14px}
+.hide{display:none!important}
+
+/* logo */
+.logo{display:inline-flex;font-weight:800;font-size:44px;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
+.logo span{display:inline-block}
+.logo span:nth-child(1){transform:rotate(-6deg) translateY(2px)}
+.logo span:nth-child(2){transform:rotate(4deg) translateY(-3px)}
+.logo span:nth-child(3){transform:rotate(-3deg) translateY(3px)}
+.logo span:nth-child(4){transform:rotate(8deg) translateY(-4px);color:var(--red)}
+.logo span:nth-child(5){transform:rotate(-4deg) translateY(-2px)}
+.logo span:nth-child(6){transform:rotate(3deg) translateY(2px)}
+.logo span:nth-child(7){transform:rotate(8deg) translateY(-4px);color:var(--red)}
+.logo.sm{font-size:26px}
+.gap{width:.25em}
+
+/* cards & buttons */
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;padding:18px;box-shadow:4px 4px 0 var(--ink)}
+.card.red{background:var(--red);color:var(--paper)}
+.card.butter{background:var(--butter)}
+.card.flat{box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:800;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s, box-shadow .08s;text-decoration:none;color:var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.red{background:var(--red);color:var(--paper)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.butter{background:var(--butter)}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.btn svg{width:24px;height:24px;flex:none}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.link{background:none;border:0;padding:6px 2px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;font-weight:800;flex:none}
+
+/* forms */
+label.f{display:block;font-weight:800;margin-bottom:6px}
+.hint{font-size:14px;color:var(--muted);font-weight:400}
+input.t,textarea.t{width:100%;border:2.5px solid var(--ink);border-radius:16px;background:var(--paper);padding:13px 15px;font-size:17px;outline:none}
+input.t:focus,textarea.t:focus{box-shadow:3px 3px 0 var(--red)}
+textarea.t{min-height:84px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;padding:0 16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:800;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper)}
+.stepper{display:inline-flex;align-items:center;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);overflow:hidden}
+.stepper button{width:52px;height:48px;border:0;background:none;font-size:24px;font-weight:800;cursor:pointer}
+.stepper b{min-width:44px;text-align:center;font-size:20px}
+.err{background:var(--pink);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:600}
+.seg{display:flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.seg button{flex:1;min-height:46px;border:0;background:none;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper)}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h2{font-size:22px;flex:1;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:4px;margin-bottom:18px;position:sticky;top:8px;z-index:5;box-shadow:3px 3px 0 var(--ink)}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;font-weight:800;font-size:16px;cursor:pointer}
+.tabs button.on{background:var(--red);color:var(--paper)}
+
+/* challenge list */
+.ch{display:block;width:100%;text-align:left;cursor:pointer}
+.ch h3{font-size:22px;margin-bottom:6px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:99px;background:var(--cream);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-right:2px solid var(--ink)}
+.bar i.z{border-right:0}
+.avs{display:flex}
+.av{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-left:-8px;background:var(--butter)}
+.av:first-child{margin-left:0}
+.av.c1{background:var(--red);color:var(--paper)}.av.c2{background:var(--butter)}.av.c3{background:var(--pink)}.av.c4{background:var(--maroon);color:var(--paper)}.av.c0{background:var(--paper)}
+.tag{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px;background:var(--cream)}
+
+/* today */
+.daynum{font-size:64px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+.daynum small{font-size:26px}
+.bigcheck{width:190px;height:190px;border-radius:50%;border:3px solid var(--ink);background:var(--red);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:8px auto 4px;cursor:pointer;box-shadow:5px 5px 0 var(--ink);font-weight:800;font-size:26px;text-transform:uppercase;transition:transform .08s, box-shadow .08s}
+.bigcheck:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+.bigcheck svg{width:70px;height:70px;margin-bottom:2px}
+.bigcheck.done{background:var(--butter);color:var(--ink);cursor:default}
+.person{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px dashed rgba(28,23,20,.25)}
+.person:first-child{border-top:0}
+.st{width:30px;height:30px;flex:none}
+
+/* overview bubbles */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.d{aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;padding:0;cursor:default;position:relative}
+.d.mine{cursor:pointer}
+.d.done{background:var(--red);color:var(--paper)}
+.d.joker{background:var(--butter)}
+.d.miss{border-style:dashed;color:var(--muted)}
+.d.future{opacity:.35}
+.d.today{box-shadow:0 0 0 3px var(--cream),0 0 0 5.5px var(--ink)}
+.d svg{width:62%;height:62%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;align-items:center}
+.legend .d{width:22px;display:inline-flex;font-size:0}
+
+/* cheers */
+.feed img{width:100%;border-radius:16px;border:2.5px solid var(--ink);display:block;aspect-ratio:4/5;object-fit:cover;background:var(--cream);cursor:pointer}
+
+/* sheet & toast */
+.scrim{position:fixed;inset:0;background:rgba(28,23,20,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:520px;border:2.5px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:24px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:600;z-index:80;max-width:90vw;text-align:center}
+.code{font-size:40px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--paper);border:2.5px dashed var(--ink);border-radius:18px;padding:12px}
+.banner{background:var(--butter);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
+
+/* camera */
+#cam{position:fixed;inset:0;background:var(--cream);z-index:50;display:flex;flex-direction:column;overflow:auto}
+.camin{max-width:520px;width:100%;margin:0 auto;padding:12px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100%}
+.stage{position:relative;width:100%;max-width:min(100%, calc((100vh - 290px) * .8));margin:0 auto;aspect-ratio:4/5;border:2.5px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.stage canvas{width:100%;height:100%;display:block}
+.stage .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;font-weight:800;font-size:13px;padding:0}
+.fl i{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;background:var(--paper)}
+.fl.on i{box-shadow:0 0 0 3px var(--cream),0 0 0 5.5px var(--red)}
+.shutter{width:78px;height:78px;border-radius:50%;border:3px solid var(--ink);background:var(--red);box-shadow:0 0 0 5px var(--cream),0 0 0 7.5px var(--ink);cursor:pointer;margin:6px auto}
+.shutter:active{transform:scale(.94)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="cam" class="hide"></div>
+<div id="layer"></div>
+
+<script>
+/* ---------- kleine hulpjes ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return sessionStorage.getItem(k) } catch(e){ return null } },
+  set(k,v){ try { v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v) } catch(e){} }
+};
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d) };
+const todayStr = () => ymd(new Date());
+const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ymd(d) };
+const diffDays = (a,b) => Math.round((parseD(a)-parseD(b))/864e5);
+const fmtDay = s => parseD(s).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+const dayNow = c => diffDays(todayStr(), c.start_date) + 1;
+const initials = n => (n||'?').trim().slice(0,1).toUpperCase() || '?';
+
+const ICON = {
+  check:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21.5l7.5 7L31 11"/></svg>',
+  star:'<svg viewBox="0 0 40 40" fill="none" stroke="#1C1714" stroke-width="3" stroke-linejoin="round"><path d="M20 5l4.3 9.6 10.4 1-7.8 7 2.3 10.3L20 27.6l-9.2 5.3 2.3-10.3-7.8-7 10.4-1z" fill="#FFFBF3"/></svg>',
+  cam:'<svg viewBox="0 0 40 40" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="5" y="12" width="30" height="21" rx="5"/><path d="M14 12l2.5-5h7L26 12"/><circle cx="20" cy="22.5" r="5.5"/></svg>'
+};
+
+/* mascotte: een doodle-ster met gezichtje */
+function mascot(size=110){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" stroke="#1C1714" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M60 12c4 0 8 20 12 24s25 3 27 7-15 18-16 24 9 25 6 28-22-7-29-7-25 11-29 8 5-22 4-28S16 47 18 43s23-3 27-7 11-24 15-24z" fill="#F3A6D6"/>
+    <circle cx="50" cy="58" r="2.6" fill="#1C1714"/><circle cx="70" cy="58" r="2.6" fill="#1C1714"/>
+    <path d="M51 68c5 6 13 6 18 0"/>
+    <circle cx="43" cy="68" r="4.5" fill="#1F8A3E" stroke="none"/><circle cx="77" cy="68" r="4.5" fill="#1F8A3E" stroke="none"/>
+    <path d="M14 22l-5-5M22 12l-2-7M104 20l6-5M98 10l2-6" stroke-width="3"/>
+  </svg>`;
+}
+const logo = (sm) => `<div class="logo ${sm?'sm':''}"><span>L</span><span>e</span><span>t</span><span>s</span></div>`;
+
+/* ---------- vriendelijke foutmeldingen ---------- */
+function nice(e){
+  const m = String(e?.message || e?.code || e || '').toLowerCase();
+  if (e?.code === 'confirm_email') return 'Je account is gemaakt. Bevestig eerst je e-mail en log dan in.';
+  if (m.includes('invalid login')) return 'E-mailadres of wachtwoord klopt niet.';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'Dit e-mailadres heeft al een account. Log in.';
+  if (m.includes('password') && (m.includes('6') || m.includes('short'))) return 'Wachtwoord moet minstens 6 tekens zijn.';
+  if (m.includes('email') && m.includes('invalid')) return 'Dit e-mailadres klopt niet helemaal.';
+  if (m.includes('not confirmed')) return 'Bevestig eerst je e-mail via de mail die je kreeg.';
+  if (m.includes('rate limit') || m.includes('too many')) return 'Even te veel pogingen. Probeer het over een uurtje nog eens.';
+  if (m.includes('code_not_found')) return 'Deze code bestaat niet. Check even of je hem goed hebt overgenomen.';
+  if (m.includes('jokers_op')) return 'Je jokers zijn op.';
+  if (m.includes('day_not_allowed')) return 'Deze dag kun je (nog) niet afvinken.';
+  if (m.includes('fetch') || m.includes('network')) return 'Geen verbinding. Probeer het zo nog eens.';
+  if (m.includes('jwt') || m.includes('not_logged_in')) return 'Je bent uitgelogd. Log opnieuw in.';
+  return 'Er ging iets mis. Probeer het nog eens.';
+}
+
+/* ---------- database: Supabase ---------- */
+function supaAdapter(sb){
+  let me = null;
+  const userFrom = u => u ? { id:u.id, email:u.email, name:(u.user_metadata && u.user_metadata.name) || '' } : null;
+  const chk = r => { if (r.error) throw r.error; return r.data };
+  return {
+    real:true,
+    get me(){ return me },
+    async session(){ const { data } = await sb.auth.getSession(); me = userFrom(data.session && data.session.user); return me },
+    async signUp(email, password, name){
+      const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ name } } });
+      if (error) throw error;
+      if (!data.session) throw { code:'confirm_email' };
+      me = userFrom(data.user); return me;
+    },
+    async signIn(email, password){
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error; me = userFrom(data.user); return me;
+    },
+    async signOut(){ await sb.auth.signOut(); me = null },
+    async listChallenges(){
+      const data = chk(await sb.from('challenges').select('*, participants(user_id, joined_at), checkins(user_id, day, status)').order('created_at', { ascending:false }));
+      const ids = [...new Set(data.flatMap(c => c.participants.map(p => p.user_id)))];
+      const names = {};
+      if (ids.length) chk(await sb.from('profiles').select('id,name').in('id', ids)).forEach(p => names[p.id] = p.name);
+      return data.map(c => normalize(c, c.participants, c.checkins, names));
+    },
+    async cheers(cid){ return chk(await sb.from('cheers').select('*').eq('challenge_id', cid).order('created_at', { ascending:false }).limit(60)) },
+    async createChallenge(d){ return chk(await sb.rpc('create_challenge', { p_title:d.title, p_description:d.description, p_days:d.days, p_start:d.start, p_jokers:d.jokers })) },
+    async preview(code){ const r = await sb.rpc('challenge_preview', { p_code:code }); return (r.data && r.data[0]) || null },
+    async join(code){ return chk(await sb.rpc('join_challenge', { p_code:code })) },
+    async setCheckin(cid, day, status){
+      if (!status) chk(await sb.from('checkins').delete().match({ challenge_id:cid, user_id:me.id, day }));
+      else chk(await sb.from('checkins').upsert({ challenge_id:cid, user_id:me.id, day, status }, { onConflict:'challenge_id,user_id,day' }));
+    },
+    async sendCheer(c){ chk(await sb.from('cheers').insert({ challenge_id:c.challenge_id, from_user:me.id, to_user:c.to_user, day:c.day, message:c.message, image:c.image })) }
+  };
+}
+function normalize(c, parts, checks, names){
+  const members = parts.slice().sort((a,b) => String(a.joined_at).localeCompare(String(b.joined_at))).map(p => ({ id:p.user_id, name:names[p.user_id] || 'Iemand' }));
+  const map = {}; members.forEach(m => map[m.id] = {});
+  (checks||[]).forEach(k => { (map[k.user_id] = map[k.user_id] || {})[k.day] = k.status });
+  return { id:c.id, code:c.code, title:c.title, description:c.description, days:c.days, start_date:c.start_date, jokers:c.jokers, members, checks:map };
+}
+
+/* ---------- voorbeeld (geen database, niets wordt bewaard) ---------- */
+function demoAdapter(){
+  const me = { id:'me', name:'Jij', email:'' };
+  const t = todayStr();
+  const db = {
+    users:{ me:'Jij', s:'Sanne', m:'Mo' },
+    ch:[
+      { id:'c1', code:'MAAK77', title:'7 dagen elke dag iets maken', description:'Tekenen, breien, bakken: alles telt.', days:7, start_date:addDays(t,-3), jokers:0, parts:['me','s'] },
+      { id:'c2', code:'SNOEP3', title:'Een maand niet snoepen', description:'Met 3 jokers voor feestjes.', days:30, start_date:addDays(t,-11), jokers:3, parts:['me','s','m'] }
+    ],
+    checks:[], cheers:[]
+  };
+  const add = (cid,u,day,st) => db.checks.push({ challenge_id:cid, user_id:u, day, status:st });
+  [1,2,3].forEach(d => add('c1','me',d,'done')); [1,2,4].forEach(d => add('c1','s',d,'done'));
+  for (let d=1; d<=11; d++){ if (d!==5) add('c2','me',d, d===8?'joker':'done'); if (d<11) add('c2','s',d, d===3||d===9?'joker':'done'); if (d%3) add('c2','m',d,'done') }
+  let n = 0;
+  return {
+    real:false, me,
+    async session(){ return me }, async signOut(){}, async signIn(){ return me }, async signUp(){ return me },
+    async listChallenges(){
+      return db.ch.map(c => normalize(c, c.parts.map((u,i) => ({ user_id:u, joined_at:i })), db.checks.filter(k => k.challenge_id===c.id), db.users)).reverse();
+    },
+    async cheers(cid){ return db.cheers.filter(x => x.challenge_id===cid).slice().reverse() },
+    async createChallenge(d){ const id = 'n'+(++n); db.ch.push({ id, code:'DEMO'+pad(n), title:d.title, description:d.description, days:d.days, start_date:d.start, jokers:d.jokers, parts:['me'] }); return id },
+    async preview(code){ const c = db.ch.find(c => c.code===code.toUpperCase().trim()); return c ? { title:c.title, days:c.days, start_date:c.start_date, jokers:c.jokers } : null },
+    async join(code){ const c = db.ch.find(c => c.code===code.toUpperCase().trim()); if (!c) throw new Error('code_not_found'); if (!c.parts.includes('me')) c.parts.push('me'); return c.id },
+    async setCheckin(cid, day, status){
+      const c = db.ch.find(x => x.id===cid);
+      if (status==='joker' && db.checks.filter(k => k.challenge_id===cid && k.user_id==='me' && k.status==='joker' && k.day!==day).length >= c.jokers) throw new Error('jokers_op');
+      db.checks = db.checks.filter(k => !(k.challenge_id===cid && k.user_id==='me' && k.day===day));
+      if (status) add(cid,'me',day,status);
+    },
+    async sendCheer(c){ db.cheers.push({ ...c, id:'x'+(++n), from_user:'me', created_at:new Date().toISOString() }) }
+  };
+}
+
+/* ---------- staat ---------- */
+const params = new URLSearchParams(location.search);
+const CFG = { url:String(window.SUPABASE_URL||'').trim().replace(/\/rest\/v1\/?$/,'').replace(/\/+$/,''), key:String(window.SUPABASE_ANON_KEY||'').trim() };
+const hasConfig = !!(CFG.url && CFG.key);
+let api = null;
+const S = { view:'loading', challenges:[], cid:null, tab:'vandaag', inviteCode:null, invite:null, authMode:'login', authErr:'', form:null, cheers:[] };
+const cur = () => S.challenges.find(c => c.id===S.cid);
+
+function statsFor(c, uid){
+  const m = c.checks[uid] || {}; let done=0, joker=0;
+  Object.values(m).forEach(s => s==='done' ? done++ : joker++);
+  return { done, joker, total:done+joker, jokersLeft:Math.max(0, c.jokers-joker) };
+}
+function phase(c){ const d = dayNow(c); return d < 1 ? 'before' : d > c.days ? 'ended' : 'running' }
+
+/* ---------- start ---------- */
+async function init(){
+  const code = params.get('code') || store.get('inviteCode');
+  if (code){ S.inviteCode = code.toUpperCase().trim(); store.set('inviteCode', S.inviteCode) }
+  if (params.has('demo')){ api = demoAdapter(); S.demo = true; await afterLogin(); return }
+  if (!hasConfig){ S.view = 'setup'; render(); return }
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');
+    api = supaAdapter(window.supabase.createClient(CFG.url, CFG.key));
+    if (S.inviteCode) api.preview(S.inviteCode).then(p => { S.invite = p; if (S.view==='auth') render() }).catch(()=>{});
+    const u = await api.session();
+    if (u) await afterLogin(); else { S.view = 'auth'; render() }
+  } catch(e){ S.view = 'offline'; render() }
+}
+function loadScript(src){ return new Promise((ok,no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s) }) }
+
+async function afterLogin(){
+  S.view = 'home';
+  await reload();
+  if (S.inviteCode){
+    let p = null; try { p = await api.preview(S.inviteCode) } catch(e){}
+    const already = p && S.challenges.some(c => c.title===p.title && c.code===S.inviteCode);
+    if (already){ clearInvite(); openChallenge(S.challenges.find(c => c.code===S.inviteCode).id) }
+    else showJoinSheet(S.inviteCode, p);
+  }
+}
+function clearInvite(){
+  S.inviteCode = null; S.invite = null; store.set('inviteCode', null);
+  if (params.has('code')) history.replaceState(null, '', location.pathname + (S.demo ? '?demo=1' : ''));
+}
+async function reload(){
+  try { S.challenges = await api.listChallenges() } catch(e){ toast(nice(e)) }
+  if (S.cid && S.tab==='cheers') await loadCheers();
+  render();
+}
+async function loadCheers(){ try { S.cheers = await api.cheers(S.cid) } catch(e){ S.cheers = [] } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && api && api.me && ['home','challenge'].includes(S.view)) reload() });
+
+/* ---------- schermen ---------- */
+function render(){
+  const v = S.view, a = $('#app');
+  const demo = S.demo ? '<div class="banner">Dit is een voorbeeld. Niets wordt opgeslagen.</div>' : '';
+  if (v==='loading') a.innerHTML = `<div class="center" style="padding-top:30vh">${mascot(90)}</div>`;
+  else if (v==='setup') a.innerHTML = viewSetup();
+  else if (v==='offline') a.innerHTML = `<div class="stack center" style="padding-top:18vh">${mascot()}<h2>Geen verbinding</h2><p class="muted">Kan de database niet bereiken. Check je internet en probeer het opnieuw.</p><button class="btn red" onclick="location.reload()">Opnieuw</button></div>`;
+  else if (v==='auth') a.innerHTML = viewAuth();
+  else if (v==='home') a.innerHTML = demo + viewHome();
+  else if (v==='new') a.innerHTML = demo + viewNew();
+  else if (v==='join') a.innerHTML = demo + viewJoin();
+  else if (v==='challenge') a.innerHTML = demo + viewChallenge();
+}
+
+function viewSetup(){
+  return `<div class="stack center" style="padding-top:8vh">
+    ${mascot()}${logo()}
+    <div class="card stack" style="text-align:left">
+      <h3>Bijna klaar!</h3>
+      <p style="margin:6px 0 0">De database is nog niet gekoppeld. Vul <b>config.js</b> in, zoals in het stappenplan staat.</p>
+      <p class="muted small" style="margin:6px 0 0">Een cheer-foto maken kan nu al wel.</p>
+    </div>
+    <button class="btn red block" onclick="openCam({})">${ICON.cam} Maak een cheer-foto</button>
+    <button class="btn block" onclick="location.search='?demo=1'">Bekijk een voorbeeld</button>
+  </div>`;
+}
+
+function viewAuth(){
+  const sign = S.authMode==='signup';
+  const inv = S.invite ? `<div class="card butter flat"><b>Je bent uitgenodigd!</b><br>"${esc(S.invite.title)}", ${S.invite.days} dagen. Log in of maak een account om mee te doen.</div>`
+    : S.inviteCode ? `<div class="card butter flat"><b>Je bent uitgenodigd!</b><br>Log in of maak een account om mee te doen.</div>` : '';
+  return `<div class="stack" style="padding-top:5vh">
+    <div class="center">${mascot(96)}<div style="margin-top:6px">${logo()}</div><p class="muted" style="margin:6px 0 0">Daag elkaar uit. Vink af. Cheer elkaar.</p></div>
+    ${inv}
+    <div class="seg"><button class="${!sign?'on':''}" onclick="S.authMode='login';S.authErr='';render()">Inloggen</button><button class="${sign?'on':''}" onclick="S.authMode='signup';S.authErr='';render()">Account maken</button></div>
+    <form class="card stack" onsubmit="doAuth(event)">
+      ${sign ? `<div><label class="f" for="nm">Je naam</label><input class="t" id="nm" autocomplete="given-name" required maxlength="30" placeholder="Zo zien de anderen je"></div>` : ''}
+      <div><label class="f" for="em">E-mailadres</label><input class="t" id="em" type="email" autocomplete="email" required></div>
+      <div><label class="f" for="pw">Wachtwoord ${sign?'<span class="hint">(minstens 6 tekens)</span>':''}</label><input class="t" id="pw" type="password" autocomplete="${sign?'new-password':'current-password'}" required minlength="6"></div>
+      ${S.authErr ? `<div class="err">${esc(S.authErr)}</div>` : ''}
+      <button class="btn red block" id="authbtn">${sign ? 'Maak account' : 'Log in'}</button>
+    </form>
+  </div>`;
+}
+async function doAuth(ev){
+  ev.preventDefault();
+  const b = $('#authbtn'); b.disabled = true;
+  const email = $('#em').value.trim(), pw = $('#pw').value;
+  try {
+    if (S.authMode==='signup'){ const name = $('#nm').value.trim(); if (!name) throw new Error('naam'); await api.signUp(email, pw, name) }
+    else await api.signIn(email, pw);
+    S.authErr = ''; await afterLogin();
+  } catch(e){ S.authErr = String(e?.message)==='naam' ? 'Vul je naam in.' : nice(e); render() }
+}
+
+function viewHome(){
+  const me = api.me;
+  const list = S.challenges.map(c => {
+    const st = statsFor(c, me.id), ph = phase(c), d = dayNow(c);
+    const label = ph==='before' ? `Start over ${1-d} ${1-d===1?'dag':'dagen'}` : ph==='ended' ? 'Klaar!' : `Dag ${d} van ${c.days}`;
+    const pct = Math.round(st.total / c.days * 100);
+    return `<button class="card ch" onclick="openChallenge('${c.id}')">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="tag">${label}</span>${avatars(c.members)}</div>
+      <h3>${esc(c.title)}</h3>
+      <div class="bar"><i class="${pct?'':'z'}" style="width:${pct}%"></i></div>
+      <div class="small muted" style="margin-top:6px">Jij: ${st.done} gelukt${c.jokers ? ` · ${st.joker} van ${c.jokers} jokers` : ''}</div>
+    </button>`;
+  }).join('');
+  return `<div class="top">${logo(true)}<span class="grow"></span><button class="iconbtn" aria-label="Verversen" onclick="reload()">↻</button></div>
+  <div class="stack">
+    <h2 style="font-size:32px">Hoi ${esc(me.name || 'daar')}!</h2>
+    ${list || `<div class="card center stack">${mascot(90)}<h3>Nog geen challenge</h3><p class="muted" style="margin:4px 0 0">Bedenk er een en nodig iemand uit. Of vul de code in die je kreeg.</p></div>`}
+    <button class="btn red block" onclick="startNew()">+ Nieuwe challenge</button>
+    <button class="btn block" onclick="S.view='join';S.joinErr='';render()">Ik heb een code</button>
+    ${api.real ? `<div class="center"><button class="link" onclick="logout()">Uitloggen</button></div>` : ''}
+  </div>`;
+}
+function avatars(ms){ return `<span class="avs">${ms.slice(0,5).map((m,i) => `<span class="av c${(i%4)+1}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join('')}${ms.length>5?`<span class="av c0">+${ms.length-5}</span>`:''}</span>` }
+async function logout(){ await api.signOut(); S.challenges = []; S.view = 'auth'; render() }
+
+function startNew(){ S.form = { title:'', description:'', days:7, start:todayStr(), jokers:0, err:'' }; S.view = 'new'; render() }
+function viewNew(){
+  const f = S.form, t = todayStr(), tm = addDays(t,1);
+  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';render()">←</button><h2>Nieuwe challenge</h2></div>
+  <form class="stack" onsubmit="saveNew(event)">
+    <div class="card stack">
+      <div><label class="f" for="ti">Wat is de challenge?</label><input class="t" id="ti" maxlength="80" value="${esc(f.title)}" placeholder="Bijv. elke dag iets maken" oninput="S.form.title=this.value;if(S.form.err){S.form.err='';const e=document.querySelector('.err');if(e)e.remove()}"></div>
+      <div><label class="f" for="de">Uitleg <span class="hint">(mag leeg, zien alle deelnemers)</span></label><textarea class="t" id="de" maxlength="300" placeholder="Bijv. wat telt wel en niet" oninput="S.form.description=this.value">${esc(f.description)}</textarea></div>
+    </div>
+    <div class="card stack">
+      <div><label class="f">Hoeveel dagen?</label>
+        <div class="chips">${[7,14,21,30].map(n => `<button type="button" class="chip ${f.days===n?'on':''}" onclick="S.form.days=${n};render()">${n}</button>`).join('')}
+        <input class="t" style="width:96px;padding:8px 12px" type="number" min="1" max="365" inputmode="numeric" value="${[7,14,21,30].includes(f.days)?'':f.days}" placeholder="Anders" onchange="S.form.days=Math.max(1,Math.min(365,parseInt(this.value)||7));render()"></div></div>
+      <div><label class="f">Wanneer begin je?</label>
+        <div class="chips"><button type="button" class="chip ${f.start===t?'on':''}" onclick="S.form.start='${t}';render()">Vandaag</button><button type="button" class="chip ${f.start===tm?'on':''}" onclick="S.form.start='${tm}';render()">Morgen</button>
+        <input class="t" style="width:auto;padding:8px 12px" type="date" min="${t}" value="${f.start}" onchange="if(this.value){S.form.start=this.value;render()}"></div></div>
+      <div><label class="f">Jokers <span class="hint">(dagen waarop het wel mag)</span></label>
+        <div class="stepper"><button type="button" onclick="S.form.jokers=Math.max(0,S.form.jokers-1);render()" aria-label="Minder">−</button><b>${f.jokers}</b><button type="button" onclick="S.form.jokers=Math.min(10,S.form.jokers+1);render()" aria-label="Meer">+</button></div></div>
+    </div>
+    ${f.err ? `<div class="err">${esc(f.err)}</div>` : ''}
+    <button class="btn red block" id="savebtn">Maak challenge</button>
+  </form>`;
+}
+async function saveNew(ev){
+  ev.preventDefault(); const f = S.form;
+  if (!f.title.trim()){ f.err = 'Geef je challenge een naam.'; render(); return }
+  $('#savebtn').disabled = true;
+  try { const id = await api.createChallenge({ title:f.title.trim(), description:f.description.trim(), days:f.days, start:f.start, jokers:f.jokers }); await reload(); openChallenge(id); showInvite() }
+  catch(e){ f.err = nice(e); render() }
+}
+
+function viewJoin(){
+  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';render()">←</button><h2>Meedoen met een code</h2></div>
+  <form class="card stack" onsubmit="event.preventDefault();joinCode($('#jc').value)">
+    <div><label class="f" for="jc">Code</label><input class="t up" id="jc" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Bijv. K7MX2P" style="font-size:24px;letter-spacing:.1em;font-weight:800"></div>
+    ${S.joinErr ? `<div class="err">${esc(S.joinErr)}</div>` : ''}
+    <button class="btn red block">Doe mee!</button>
+  </form>`;
+}
+async function joinCode(code){
+  try { const id = await api.join(code); clearInvite(); closeSheet(); await reload(); openChallenge(id); toast('Je doet mee!') }
+  catch(e){ if (S.view==='join'){ S.joinErr = nice(e); render() } else toast(nice(e)) }
+}
+function showJoinSheet(code, p){
+  sheet(`<div class="center">${mascot(80)}</div><h3 class="center">Je bent uitgenodigd!</h3>
+    ${p ? `<div class="card flat center"><b style="font-size:20px">${esc(p.title)}</b><div class="muted small">${p.days} dagen · start ${fmtDay(p.start_date)}${p.jokers?` · ${p.jokers} jokers`:''}</div></div>` : `<p class="center">Code <b>${esc(code)}</b></p>`}
+    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="joinCode('${esc(code)}')">Doe mee!</button><button class="btn block" onclick="clearInvite();closeSheet()">Nu niet</button></div>`);
+}
+
+/* ---------- challenge ---------- */
+async function openChallenge(id){ S.cid = id; S.view = 'challenge'; S.tab = 'vandaag'; S.cheers = []; render(); window.scrollTo(0,0) }
+async function setTab(t){ S.tab = t; render(); if (t==='cheers'){ await loadCheers(); render() } }
+
+function viewChallenge(){
+  const c = cur(); if (!c){ S.view='home'; return viewHome() }
+  const tab = S.tab;
+  return `<div class="top"><button class="iconbtn" aria-label="Terug" onclick="S.view='home';S.cid=null;reload()">←</button><h2>${esc(c.title)}</h2><button class="iconbtn" aria-label="Uitnodigen" onclick="showInvite()">+</button></div>
+  <div class="tabs">${[['vandaag','Vandaag'],['overzicht','Overzicht'],['cheers','Cheers']].map(([k,l]) => `<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}</div>
+  ${tab==='vandaag' ? tabToday(c) : tab==='overzicht' ? tabOverview(c) : tabCheers(c)}`;
+}
+
+function statusIcon(st, extra=''){
+  if (st==='done') return `<span class="d done st ${extra}">${ICON.check}</span>`;
+  if (st==='joker') return `<span class="d joker st ${extra}">${ICON.star}</span>`;
+  return `<span class="d st miss ${extra}"></span>`;
+}
+
+function tabToday(c){
+  const me = api.me, d = dayNow(c), ph = phase(c), st = statsFor(c, me.id), mine = (c.checks[me.id]||{})[d];
+  let main;
+  if (ph==='before') main = `<div class="card center stack">${mascot(90)}<h3>Start over ${1-d} ${1-d===1?'dag':'dagen'}</h3><p class="muted" style="margin:0">Op ${fmtDay(c.start_date)} begint dag 1. Nodig alvast iemand uit.</p></div>`;
+  else if (ph==='ended') main = `<div class="card butter center stack">${mascot(100)}<h3 style="font-size:30px">Klaar!</h3><p style="margin:0">Je haalde <b>${st.total} van ${c.days}</b> dagen${st.joker?` (met ${st.joker} ${st.joker===1?'joker':'jokers'})`:''}.</p></div>`;
+  else main = `<div class="card center">
+      <div class="daynum">Dag ${d}<small> / ${c.days}</small></div>
+      <div class="muted small" style="margin-top:4px">${fmtDay(todayStr())}</div>
+      ${mine ? `<div class="bigcheck done">${mine==='done' ? ICON.check+'Gelukt!' : ICON.star+'Joker'}</div>
+               <p style="margin:6px 0 0;font-weight:600">${mine==='done' ? 'Goed bezig!' : 'Joker ingezet. Morgen weer.'}</p>
+               <button class="link small" onclick="setCheck(${d}, null)">Toch niet</button>`
+             : `<button class="bigcheck" onclick="setCheck(${d}, 'done')">${ICON.check}Gelukt!</button>
+               <p class="muted small" style="margin:6px 0 0">Tik als het vandaag gelukt is.</p>
+               ${c.jokers ? `<button class="btn butter sm" style="margin-top:10px" ${st.jokersLeft?'':'disabled'} onclick="setCheck(${d}, 'joker')">Joker inzetten (${st.jokersLeft} over)</button>` : ''}`}
+    </div>`;
+  const others = c.members.filter(m => m.id !== me.id);
+  const dd = Math.min(Math.max(d,1), c.days);
+  const rest = others.length ? `<div class="card"><h3 style="margin-bottom:4px">${ph==='running'?'De rest vandaag':'De rest'}</h3>
+      ${others.map(m => { const s = (c.checks[m.id]||{})[dd], ss = statsFor(c, m.id);
+        return `<div class="person">${ph==='running' ? statusIcon(s) : `<span class="av c2" style="margin:0">${esc(initials(m.name))}</span>`}<div class="grow"><b>${esc(m.name)}</b><div class="small muted">${ph==='running' ? (s==='done'?'Gelukt!':s==='joker'?'Joker':'Nog niet') + ' · ' : ''}${ss.total} van ${c.days}</div></div><button class="btn sm" onclick="openCam({to:'${m.id}'})">${ICON.cam} Cheer</button></div>` }).join('')}
+    </div>`
+    : `<div class="card butter flat center stack"><b>Nog alleen jij</b><p style="margin:0" class="small">Nodig iemand uit om samen te doen.</p><button class="btn ink sm" onclick="showInvite()">Nodig iemand uit</button></div>`;
+  const missed = ph==='running' && d>1 && [...Array(d-1)].some((_,i) => !(c.checks[me.id]||{})[i+1])
+    ? `<p class="small muted center" style="margin:0">Een dag vergeten af te vinken? Tik op die dag in <button class="link small" onclick="setTab('overzicht')">Overzicht</button>.</p>` : '';
+  return `<div class="stack">${main}${missed}${rest}
+    ${ph!=='ended' ? `<div class="row"><button class="btn grow" onclick="showReminder()">Herinnering</button><button class="btn grow" onclick="showInvite()">Uitnodigen</button></div>` : ''}
+  </div>`;
+}
+
+function tabOverview(c){
+  const me = api.me, d = dayNow(c);
+  const ms = c.members.slice().sort((a,b) => (b.id===me.id) - (a.id===me.id) || statsFor(c,b.id).total - statsFor(c,a.id).total);
+  const cards = ms.map((m,i) => {
+    const s = statsFor(c, m.id), own = m.id===me.id, map = c.checks[m.id]||{};
+    const bubbles = [...Array(c.days)].map((_,k) => {
+      const n = k+1, st = map[n], fut = n > d, cls = ['d'];
+      if (st) cls.push(st); else if (fut) cls.push('future'); else if (n < d) cls.push('miss');
+      if (n===d) cls.push('today'); if (own && !fut) cls.push('mine');
+      const inner = st==='done' ? ICON.check : st==='joker' ? ICON.star : n;
+      return `<button class="${cls.join(' ')}" aria-label="Dag ${n}" ${own && !fut ? `onclick="dayMenu(${n})"` : 'tabindex="-1"'}>${inner}</button>`;
+    }).join('');
+    return `<div class="card">
+      <div class="row"><span class="av c${(c.members.indexOf(m)%4)+1}" style="margin:0">${esc(initials(m.name))}</span><div class="grow"><b style="font-size:19px">${esc(m.name)}${own?' <span class="tag">jij</span>':''}</b><div class="small muted">${s.done} gelukt${c.jokers?` · ${s.joker} van ${c.jokers} jokers`:''}</div></div>
+      ${!own ? `<button class="btn sm" aria-label="Cheer ${esc(m.name)}" onclick="openCam({to:'${m.id}'})">${ICON.cam}</button>` : ''}</div>
+      <div class="bar" style="margin-top:12px"><i class="${s.total?'':'z'}" style="width:${Math.round(s.total/c.days*100)}%"></i></div>
+      <div class="days">${bubbles}</div>
+    </div>`;
+  }).join('');
+  return `<div class="stack">
+    ${c.description ? `<div class="card butter flat">${esc(c.description)}</div>` : ''}
+    ${cards}
+    <div class="legend"><span class="row" style="gap:6px"><span class="d done">x</span>Gelukt</span>${c.jokers?`<span class="row" style="gap:6px"><span class="d joker">x</span>Joker</span>`:''}<span class="row" style="gap:6px"><span class="d miss">x</span>Gemist</span></div>
+    <p class="small muted" style="margin:0">Tik op een van je eigen dagen om hem aan te passen.</p>
+  </div>`;
+}
+function dayMenu(n){
+  const c = cur(), me = api.me, st = (c.checks[me.id]||{})[n], s = statsFor(c, me.id);
+  const date = addDays(c.start_date, n-1);
+  sheet(`<h3>Dag ${n} <span class="muted" style="font-size:18px;font-weight:600">· ${fmtDay(date)}</span></h3>
+    <div class="stack">
+      <button class="btn red block" ${st==='done'?'disabled':''} onclick="closeSheet();setCheck(${n},'done')">${ICON.check} Gelukt</button>
+      ${c.jokers ? `<button class="btn butter block" ${st==='joker' || (!s.jokersLeft) ? 'disabled' : ''} onclick="closeSheet();setCheck(${n},'joker')">Joker inzetten (${s.jokersLeft} over)</button>` : ''}
+      <button class="btn block" ${st?'':'disabled'} onclick="closeSheet();setCheck(${n},null)">Leegmaken</button>
+    </div>`);
+}
+async function setCheck(day, status){
+  const c = cur(), me = api.me, m = c.checks[me.id] = c.checks[me.id] || {}, prev = m[day];
+  if (status) m[day] = status; else delete m[day];
+  render();
+  if (status==='done' && day===dayNow(c)) confetti();
+  try { await api.setCheckin(c.id, day, status) }
+  catch(e){ if (prev) m[day] = prev; else delete m[day]; render(); toast(nice(e)) }
+}
+
+function tabCheers(c){
+  const me = api.me, name = id => id===me.id ? 'jou' : (c.members.find(m => m.id===id)||{}).name || 'iemand';
+  const items = S.cheers.map((x,i) => `<div class="card feed">
+      <div class="row" style="margin-bottom:10px"><b class="grow">${esc(x.from_user===me.id ? 'Jij' : name(x.from_user))} <span class="muted" style="font-weight:600">voor ${esc(x.to_user ? name(x.to_user) : 'iedereen')}</span></b><span class="small muted">${x.day?`dag ${x.day}`:''}</span></div>
+      <img src="${x.image}" alt="Cheer-foto" loading="lazy" onclick="viewCheer(${i})">
+      ${x.message ? `<p style="margin:10px 0 0;font-weight:600">${esc(x.message)}</p>` : ''}
+    </div>`).join('');
+  return `<div class="stack">
+    <button class="btn red block" onclick="openCam({})">${ICON.cam} Maak een cheer</button>
+    ${items || `<div class="card center stack">${mascot(80)}<h3>Nog geen cheers</h3><p class="muted" style="margin:0">Maak een foto van jezelf met een filter en moedig de anderen aan.</p></div>`}
+  </div>`;
+}
+function viewCheer(i){
+  const x = S.cheers[i];
+  sheet(`<img src="${x.image}" alt="Cheer-foto" style="width:100%;border-radius:16px;border:2.5px solid var(--ink)">
+    <div class="stack" style="margin-top:14px"><button class="btn red block" onclick="shareImage(S.cheers[${i}].image)">Deel of bewaar</button><button class="btn block" onclick="closeSheet()">Sluiten</button></div>`);
+}
+
+/* ---------- uitnodigen ---------- */
+function inviteUrl(c){ return location.origin + location.pathname + '?code=' + c.code }
+function showInvite(){
+  const c = cur(); if (!c) return;
+  sheet(`<h3>Nodig iemand uit</h3>
+    <p style="margin:0 0 12px">Stuur de link. Of geef deze code:</p>
+    <div class="code">${esc(c.code)}</div>
+    <div class="stack" style="margin-top:16px">
+      <button class="btn red block" onclick="shareInvite()">Deel link</button>
+      <button class="btn block" onclick="copyText(inviteUrl(cur()))">Kopieer link</button>
+    </div>`);
+}
+async function shareInvite(){
+  const c = cur(), url = inviteUrl(c);
+  const text = `Doe je mee? "${c.title}", ${c.days} dagen${c.jokers?` met ${c.jokers} jokers`:''}. Doe mee via deze link:`;
+  if (navigator.share){ try { await navigator.share({ title:'Lets', text, url }); return } catch(e){ if (e.name==='AbortError') return } }
+  copyText(text + ' ' + url);
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); toast('Gekopieerd!') }
+  catch(e){ prompt('Kopieer deze tekst:', t) }
+}
+
+/* ---------- herinnering (agendabestand) ---------- */
+function showReminder(){
+  sheet(`<h3>Dagelijkse herinnering</h3>
+    <p style="margin:0 0 12px">Je krijgt elke dag een seintje van je agenda, tot het eind van de challenge.</p>
+    <label class="f" for="rt">Hoe laat?</label>
+    <input class="t" id="rt" type="time" value="20:00" style="font-size:22px;font-weight:800">
+    <div class="stack" style="margin-top:16px"><button class="btn red block" onclick="makeIcs($('#rt').value)">Zet in mijn agenda</button><button class="btn block" onclick="closeSheet()">Sluiten</button></div>`);
+}
+function makeIcs(time){
+  const c = cur(); const [hh,mm] = (time||'20:00').split(':');
+  const first = Math.max(1, dayNow(c)), count = c.days - first + 1;
+  if (count < 1) return;
+  const startD = addDays(c.start_date, first-1).replace(/-/g,'');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const icsEsc = s => String(s).replace(/\\/g,'\\\\').replace(/[,;]/g, m => '\\'+m).replace(/\n/g,'\\n');
+  const url = location.origin + location.pathname;
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lets//NL','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:doemee-'+c.id+'-'+Date.now()+'@doemee','DTSTAMP:'+stamp,
+    `DTSTART:${startD}T${hh}${mm}00`,'DURATION:PT10M',`RRULE:FREQ=DAILY;COUNT=${count}`,
+    'SUMMARY:'+icsEsc('Lets: '+c.title+' afvinken'),'DESCRIPTION:'+icsEsc('Vink af in de app: '+url),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Tijd om af te vinken!'),'TRIGGER:PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([ics], { type:'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'herinnering.ics';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000);
+  closeSheet(); toast('Open het bestand om het aan je agenda toe te voegen.');
+}
+
+/* ---------- sheet, toast, confetti ---------- */
+function sheet(html){ $('#layer').innerHTML = `<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog">${html}</div></div>` }
+function closeSheet(){ $('#layer').innerHTML = '' }
+let toastT;
+function toast(t){ let el = $('.toast'); if (!el){ el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el) } el.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3200) }
+function confetti(){
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:90';
+  const W = cv.width = innerWidth, H = cv.height = innerHeight; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'), cols = ['#1F8A3E','#F3A6D6','#0E4F28','#F9D2EA','#1C1714'];
+  const ps = [...Array(70)].map(() => ({ x:W/2, y:H*.42, vx:(Math.random()-.5)*14, vy:-Math.random()*13-4, r:Math.random()*6, s:5+Math.random()*7, c:cols[Math.random()*5|0], t:Math.random()<.5 }));
+  let f = 0;
+  (function step(){
+    ctx.clearRect(0,0,W,H);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .45; p.vx *= .99; p.r += .15;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.t){ ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2) } else { ctx.beginPath(); ctx.arc(0,0,p.s/2.4,0,7); ctx.fill() } ctx.restore() });
+    if (++f < 110) requestAnimationFrame(step); else cv.remove();
+  })();
+}
+
+/* =========================================================
+   CHEER-CAMERA MET 10 FILTERS
+   ========================================================= */
+const INK = '#1C1714', CREAM = '#FBF3E4', PAPER = '#FFFBF3', RED = '#1F8A3E', MAROON = '#0E4F28', BUTTER = '#F3A6D6', PINK = '#F9D2EA';
+const FONT = s => `800 ${s}px "Bricolage Grotesque", system-ui, sans-serif`;
+
+function rng(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
+function pixels(ctx, W, H, fn){ const im = ctx.getImageData(0,0,W,H), d = im.data; for (let i=0; i<d.length; i+=4) fn(d, i); ctx.putImageData(im,0,0) }
+const lum = (d,i) => (d[i]*.299 + d[i+1]*.587 + d[i+2]*.114) / 255;
+const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+const contrast = (v,k) => clamp((v-128)*k + 128);
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+
+function chunky(ctx, text, x, y, size, fill, opt={}){
+  ctx.save(); ctx.translate(x,y); if (opt.rot) ctx.rotate(opt.rot);
+  ctx.font = FONT(size); ctx.textAlign = opt.align || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  if (opt.stroke){ ctx.lineWidth = opt.sw || size*.16; ctx.strokeStyle = opt.stroke; ctx.strokeText(text,0,0) }
+  ctx.fillStyle = fill; ctx.fillText(text,0,0); ctx.restore();
+}
+function inkStyle(ctx, W, k=1){ ctx.strokeStyle = INK; ctx.lineWidth = W/110*k; ctx.lineCap = 'round'; ctx.lineJoin = 'round' }
+function pill(ctx, x, y, w, h, fill){ const r = h/2; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke() }
+function banner(ctx, W, text, y, fill=PAPER, color=INK, size){
+  size = size || W*.07; ctx.font = FONT(size); const tw = ctx.measureText(text).width, h = size*1.55, w = tw + size*1.4;
+  inkStyle(ctx, W, 1.1); pill(ctx, (W-w)/2, y-h/2, w, h, fill); chunky(ctx, text, W/2, y+size*.04, size, color);
+}
+function starPath(ctx, x, y, r, pts=5, inner=.45, rot=-Math.PI/2){
+  ctx.beginPath(); for (let i=0; i<pts*2; i++){ const rr = i%2 ? r*inner : r, a = rot + i*Math.PI/pts; ctx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr) } ctx.closePath();
+}
+function heartPath(ctx, x, y, s){
+  ctx.beginPath(); ctx.moveTo(x, y+s*.35);
+  ctx.bezierCurveTo(x-s*.9, y-s*.25, x-s*.45, y-s*.95, x, y-s*.45);
+  ctx.bezierCurveTo(x+s*.45, y-s*.95, x+s*.9, y-s*.25, x, y+s*.35); ctx.closePath();
+}
+function sparkle(ctx, x, y, s){ ctx.beginPath(); ctx.moveTo(x, y-s); ctx.lineTo(x, y+s); ctx.moveTo(x-s, y); ctx.lineTo(x+s, y); ctx.stroke() }
+function rays(ctx, x, y, r1, r2, n, a0=0){ ctx.beginPath(); for (let i=0;i<n;i++){ const a = a0 + i*Math.PI*2/n; ctx.moveTo(x+Math.cos(a)*r1, y+Math.sin(a)*r1); ctx.lineTo(x+Math.cos(a)*r2, y+Math.sin(a)*r2) } ctx.stroke() }
+function wrapText(ctx, text, maxW){ const words = text.split(/\s+/); const lines = []; let line = ''; for (const w of words){ const t = line ? line+' '+w : w; if (ctx.measureText(t).width > maxW && line){ lines.push(line); line = w } else line = t } if (line) lines.push(line); return lines }
+
+const faceBox = (W,H) => ({ cx:W/2, cy:H*.45, rx:W*.26, ry:H*.25 });
+function drawGuide(ctx,W,H){ const g = faceBox(W,H); ctx.save(); ctx.setLineDash([W*.025, W*.02]); ctx.lineWidth = W/150; ctx.strokeStyle = 'rgba(255,251,243,.9)'; ctx.beginPath(); ctx.ellipse(g.cx, g.cy, g.rx, g.ry, 0, 0, 7); ctx.stroke(); ctx.restore(); chunky(ctx, 'Gezicht in het rondje', W/2, g.cy + g.ry + H*.035, W*.035, PAPER, { stroke:INK, sw:W*.008 }) }
+
+const FILTERS = [
+  { id:'puur', name:'Puur', dot:PAPER, ico:'○', fn(){} },
+
+  { id:'poster', name:'Poster', dot:RED, ico:'●', fn(ctx,W,H){
+      const a = hex(MAROON).map(v=>v*.55), b = hex(RED), c = hex(CREAM);
+      pixels(ctx,W,H,(d,i) => { let l = lum(d,i); l = Math.min(1, Math.max(0, (l-.5)*1.35+.5)); let p,q,t; if (l<.5){ p=a; q=b; t=l*2 } else { p=b; q=c; t=(l-.5)*2 } d[i]=p[0]+(q[0]-p[0])*t; d[i+1]=p[1]+(q[1]-p[1])*t; d[i+2]=p[2]+(q[2]-p[2])*t });
+      chunky(ctx, 'KEEP GOING!', W*.5, H*.9, W*.1, CREAM, { stroke:INK, sw:W*.018, rot:-.05 });
+  }},
+
+  { id:'krant', name:'Krant', dot:'#bbb', ico:'▦', fn(ctx,W,H){
+      const im = ctx.getImageData(0,0,W,H).data; ctx.fillStyle = CREAM; ctx.fillRect(0,0,W,H); ctx.fillStyle = INK;
+      const step = Math.max(5, W/80), top = H*.2;
+      for (let y=top+step/2; y<H; y+=step) for (let x=step/2; x<W; x+=step){
+        const i = ((y|0)*W + (x|0))*4, l = (im[i]*.299+im[i+1]*.587+im[i+2]*.114)/255, r = (1 - Math.pow(l, .9)) * step*.62;
+        if (r > .4){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill() } }
+      inkStyle(ctx,W,1.2); ctx.beginPath(); ctx.moveTo(W*.05,top-W*.012); ctx.lineTo(W*.95,top-W*.012); ctx.moveTo(W*.05,H*.065); ctx.lineTo(W*.95,H*.065); ctx.stroke();
+      chunky(ctx, 'THE DAILY DOER', W/2, H*.04, W*.042, INK);
+      chunky(ctx, 'EXTRA EXTRA:', W/2, H*.1, W*.06, RED);
+      chunky(ctx, 'NAILED IT!', W/2, H*.155, W*.1, INK);
+  }},
+
+  { id:'kat', name:'Kat', dot:PINK, ico:'🐱', guide:true, fn(ctx,W,H){
+      pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]*1.04+8,1.06); d[i+1]=contrast(d[i+1]+2,1.06); d[i+2]=contrast(d[i+2]*.96,1.06) });
+      const g = faceBox(W,H); inkStyle(ctx,W,1.3);
+      [-1,1].forEach(s => {
+        const bx = g.cx + s*g.rx*.62, by = g.cy - g.ry*.92;
+        ctx.beginPath(); ctx.moveTo(bx - s*g.rx*.42, by + g.ry*.1); ctx.quadraticCurveTo(bx + s*g.rx*.05, by - g.ry*.75, bx + s*g.rx*.22, by - g.ry*.62); ctx.quadraticCurveTo(bx + s*g.rx*.42, by - g.ry*.2, bx + s*g.rx*.38, by + g.ry*.18); ctx.closePath();
+        ctx.fillStyle = PAPER; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - s*g.rx*.2, by + g.ry*.04); ctx.quadraticCurveTo(bx + s*g.rx*.08, by - g.ry*.45, bx + s*g.rx*.18, by - g.ry*.4); ctx.quadraticCurveTo(bx + s*g.rx*.26, by - g.ry*.1, bx + s*g.rx*.22, by + g.ry*.08); ctx.closePath();
+        ctx.fillStyle = PINK; ctx.fill();
+      });
+      const nx = g.cx, ny = g.cy + g.ry*.18, ns = g.rx*.16;
+      ctx.beginPath(); ctx.moveTo(nx-ns, ny-ns*.5); ctx.quadraticCurveTo(nx, ny-ns*.8, nx+ns, ny-ns*.5); ctx.quadraticCurveTo(nx+ns*.3, ny+ns*.6, nx, ny+ns*.7); ctx.quadraticCurveTo(nx-ns*.3, ny+ns*.6, nx-ns, ny-ns*.5); ctx.closePath();
+      ctx.fillStyle = PINK; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(nx, ny+ns*.7); ctx.lineTo(nx, ny+ns*1.4); ctx.moveTo(nx-ns*1.2, ny+ns*1.8); ctx.quadraticCurveTo(nx-ns*.5, ny+ns*2.1, nx, ny+ns*1.4); ctx.quadraticCurveTo(nx+ns*.5, ny+ns*2.1, nx+ns*1.2, ny+ns*1.8); ctx.stroke();
+      inkStyle(ctx,W,.9);
+      [-1,1].forEach(s => [-.35,0,.35].forEach(t => { ctx.beginPath(); ctx.moveTo(nx + s*ns*1.7, ny + ns*.6 + t*ns*.8); ctx.quadraticCurveTo(nx + s*g.rx*.75, ny + ns*.3 + t*ns*1.6, nx + s*g.rx*1.15, ny + t*ns*3); ctx.stroke() }));
+      ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(g.cx - g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.arc(g.cx + g.rx*.55, g.cy + g.ry*.2, g.rx*.1, 0, 7); ctx.globalAlpha = .45; ctx.fill(); ctx.globalAlpha = 1;
+      chunky(ctx, 'PURRFECT!', W/2, H*.9, W*.11, PAPER, { stroke:INK, sw:W*.02, rot:-.04 });
+  }},
+
+  { id:'confetti', name:'Confetti', dot:PINK, ico:'✦', fn(ctx,W,H){
+      pixels(ctx,W,H,(d,i) => { const l = (d[i]+d[i+1]+d[i+2])/3; for (let k=0;k<3;k++) d[i+k] = contrast(l + (d[i+k]-l)*1.45, 1.08) });
+      const R = rng(7), cols = [RED, BUTTER, PINK, MAROON, PAPER]; inkStyle(ctx,W,.8);
+      for (let n=0; n<46; n++){
+        let x = R()*W, y = R()*H; if (Math.abs(x-W/2) < W*.27 && y > H*.2 && y < H*.78) x = x < W/2 ? x*.35 : W - (W-x)*.35;
+        const s = W*(.018+R()*.03), c = cols[n%5], t = n%4; ctx.save(); ctx.translate(x,y); ctx.rotate(R()*6); ctx.fillStyle = c;
+        if (t===0){ ctx.beginPath(); ctx.arc(0,0,s*.55,0,7); ctx.fill(); ctx.stroke() }
+        else if (t===1){ ctx.beginPath(); ctx.rect(-s,-s*.35,s*2,s*.7); ctx.fill(); ctx.stroke() }
+        else if (t===2){ starPath(ctx,0,0,s,5,.45); ctx.fill(); ctx.stroke() }
+        else { ctx.strokeStyle = c===PAPER ? INK : c; ctx.lineWidth = W/90; ctx.beginPath(); ctx.moveTo(-s*1.2,0); ctx.bezierCurveTo(-s*.6,-s,-s*.2,s,s*.3,0); ctx.bezierCurveTo(s*.6,-s*.7,s,s*.5,s*1.3,0); ctx.stroke() }
+        ctx.restore(); }
+  }},
+
+  { id:'kroon', name:'Kroon', dot:BUTTER, ico:'♛', fn(ctx,W,H){
+      pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]*1.03+6,1.08); d[i+1]=contrast(d[i+1],1.08); d[i+2]=contrast(d[i+2]*.95,1.08) });
+      const cx = W/2, by = H*.2, w = W*.38, h = W*.2; inkStyle(ctx,W,1.3);
+      ctx.beginPath(); ctx.moveTo(cx-w/2, by); ctx.lineTo(cx-w/2-w*.04, by-h); ctx.lineTo(cx-w*.22, by-h*.48); ctx.lineTo(cx, by-h*1.18); ctx.lineTo(cx+w*.22, by-h*.48); ctx.lineTo(cx+w/2+w*.04, by-h); ctx.lineTo(cx+w/2, by); ctx.closePath();
+      ctx.fillStyle = BUTTER; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-w/2+w*.03, by-h*.2); ctx.lineTo(cx+w/2-w*.03, by-h*.2); ctx.stroke();
+      [[cx-w/2-w*.04, by-h],[cx, by-h*1.18],[cx+w/2+w*.04, by-h]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,W*.022,0,7); ctx.fillStyle = RED; ctx.fill(); ctx.stroke() });
+      ctx.beginPath(); ctx.arc(cx, by-h*.48, W*.02, 0, 7); ctx.fillStyle = RED; ctx.fill(); ctx.stroke();
+      inkStyle(ctx,W,1); sparkle(ctx, cx-w*.85, by-h*.7, W*.03); sparkle(ctx, cx+w*.85, by-h*.4, W*.025); sparkle(ctx, cx+w*.7, by-h*1.2, W*.02);
+      banner(ctx, W, 'CHAMPION OF THE DAY', H*.9, PAPER, INK, W*.058);
+  }},
+
+  { id:'hartjes', name:'Hartjes', dot:PINK, ico:'♥', fn(ctx,W,H){
+      const p = hex(PINK); pixels(ctx,W,H,(d,i) => { for (let k=0;k<3;k++) d[i+k] = clamp(d[i+k]*.8 + p[k]*.22 + 10) });
+      const R = rng(3); inkStyle(ctx,W,1);
+      for (let n=0; n<16; n++){
+        const side = n%4, s = W*(.05+R()*.06); let x, y;
+        if (side===0){ x = R()*W; y = R()*H*.14 } else if (side===1){ x = R()*W; y = H - R()*H*.14 } else if (side===2){ x = R()*W*.15; y = R()*H } else { x = W - R()*W*.15; y = R()*H }
+        ctx.save(); ctx.translate(x,y); ctx.rotate((R()-.5)*.7); heartPath(ctx,0,0,s); if (n%3) { ctx.fillStyle = n%2 ? RED : PAPER; ctx.fill() } ctx.stroke(); ctx.restore(); }
+  }},
+
+  { id:'ballon', name:'Ballon', dot:'#888', ico:'💬', fn(ctx,W,H,o){
+      pixels(ctx,W,H,(d,i) => { const v = contrast(lum(d,i)*255, 1.45); d[i]=d[i+1]=d[i+2]=v });
+      const txt = (o.text || 'YOU GOT THIS!').toUpperCase(); let size = W*.075; ctx.font = FONT(size);
+      let lines = wrapText(ctx, txt, W*.6); while (lines.length > 3 && size > W*.04){ size *= .88; ctx.font = FONT(size); lines = wrapText(ctx, txt, W*.6) }
+      lines = lines.slice(0,4);
+      const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + size*1.6, bh = lines.length*size*1.12 + size*1.3, bx = W*.06, by = H*.05;
+      inkStyle(ctx,W,1.3); ctx.fillStyle = PAPER;
+      ctx.beginPath(); ctx.ellipse(bx+bw/2, by+bh/2, bw/2*1.08, bh/2*1.08, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx+bw*.55, by+bh*1.0); ctx.lineTo(bx+bw*.78, by+bh*1.45); ctx.lineTo(bx+bw*.75, by+bh*.95); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = PAPER; ctx.beginPath(); ctx.ellipse(bx+bw/2, by+bh/2, bw/2*1.08-W/110, bh/2*1.08-W/110, 0, .3*Math.PI, .6*Math.PI); ctx.fill();
+      lines.forEach((l,k) => chunky(ctx, l, bx+bw/2, by+bh/2 + (k-(lines.length-1)/2)*size*1.12, size, k%2 ? RED : INK));
+      inkStyle(ctx,W,1); rays(ctx, W*.86, H*.12, W*.04, W*.08, 5, -2.4);
+  }},
+
+  { id:'sticker', name:'Sticker', dot:MAROON, ico:'✪', fn(ctx,W,H,o){
+      const ph = document.createElement('canvas'); ph.width = W; ph.height = H; ph.getContext('2d').drawImage(ctx.canvas,0,0);
+      ctx.fillStyle = MAROON; ctx.fillRect(0,0,W,H);
+      const R = rng(11); ctx.fillStyle = 'rgba(251,243,228,.9)'; ctx.strokeStyle = 'rgba(251,243,228,.9)'; ctx.lineWidth = W/160;
+      for (let n=0;n<26;n++){ const x = R()*W, y = R()*H; if (n%2){ starPath(ctx,x,y,W*(.012+R()*.016),5,.45); ctx.fill() } else { ctx.beginPath(); ctx.arc(x,y,W*.006,0,7); ctx.fill() } }
+      const cx = W/2, cy = H*.43, r = W*.36;
+      const blob = (k) => { ctx.beginPath(); for (let a=0; a<=Math.PI*2+.01; a+=.05){ const rr = (r + k) * (1 + .045*Math.sin(a*5+.7) + .02*Math.sin(a*3)); ctx.lineTo(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr*1.1) } ctx.closePath() };
+      ctx.save(); ctx.translate(W*.012, W*.012); blob(W*.04); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+      blob(W*.04); ctx.fillStyle = CREAM; ctx.fill(); inkStyle(ctx,W,1.3); ctx.stroke();
+      ctx.save(); blob(0); ctx.clip(); const s = (r*2.3)/W; ctx.drawImage(ph, cx - W*s/2, cy - H*s/2 - r*.05, W*s, H*s); ctx.restore();
+      blob(0); inkStyle(ctx,W,1.1); ctx.stroke();
+      chunky(ctx, 'SUPERSTAR!', W/2, H*.87, W*.15, CREAM, { stroke:INK, sw:W*.022, rot:-.04 });
+      ctx.fillStyle = BUTTER; inkStyle(ctx,W,1); starPath(ctx, W*.84, H*.13, W*.06); ctx.fill(); ctx.stroke(); starPath(ctx, W*.14, H*.72, W*.04); ctx.fill(); ctx.stroke();
+  }},
+
+  { id:'ogen', name:'Grote ogen', dot:BUTTER, ico:'👀', guide:true, fn(ctx,W,H){
+      const g = faceBox(W,H), r = g.rx*.7, ey = g.cy - g.ry*.18;
+      const im = ctx.getImageData(0,0,W,H), src = new Uint8ClampedArray(im.data), d = im.data;
+      [g.cx - g.rx*.42, g.cx + g.rx*.42].forEach(ex => {
+        const x0 = Math.max(0, ex-r|0), x1 = Math.min(W-1, ex+r|0), y0 = Math.max(0, ey-r|0), y1 = Math.min(H-1, ey+r|0);
+        for (let y=y0; y<=y1; y++) for (let x=x0; x<=x1; x++){
+          const dx = x-ex, dy = y-ey, dist = Math.sqrt(dx*dx+dy*dy); if (dist >= r) continue;
+          const t = dist/r, k = 1 - .82*Math.pow(1-t,1.5), sx = Math.round(ex + dx*k), sy = Math.round(ey + dy*k);
+          const o = (y*W+x)*4, p = (sy*W+sx)*4; d[o]=src[p]; d[o+1]=src[p+1]; d[o+2]=src[p+2];
+        }
+      });
+      ctx.putImageData(im,0,0);
+      inkStyle(ctx,W,1); sparkle(ctx, g.cx - g.rx*1.05, ey - g.ry*.35, W*.03); sparkle(ctx, g.cx + g.rx*1.08, ey - g.ry*.45, W*.025); sparkle(ctx, g.cx + g.rx*1.2, ey + g.ry*.05, W*.018);
+      banner(ctx, W, 'EYES ON THE PRIZE!', H*.9, BUTTER, INK, W*.06);
+  }},
+
+  { id:'applaus', name:'Applaus', dot:RED, ico:'👏', fn(ctx,W,H){
+      pixels(ctx,W,H,(d,i) => { d[i]=contrast(d[i]+8,1.1); d[i+1]=contrast(d[i+1]+3,1.1); d[i+2]=contrast(d[i+2]-4,1.1) });
+      const hand = (x, y, s, rot, flip) => {
+        ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(flip, 1); inkStyle(ctx,W,1.3); ctx.fillStyle = PAPER;
+        ctx.beginPath(); ctx.moveTo(-s*.12, s*.95); ctx.lineTo(-s*.12, s*.55); ctx.lineTo(s*.32, s*.55); ctx.lineTo(s*.32, s*.95); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-s*.28, s*.55); ctx.bezierCurveTo(-s*.45, s*.1, -s*.42, -s*.55, 0, -s*.62); ctx.bezierCurveTo(s*.42, -s*.68, s*.52, s*.05, s*.42, s*.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-s*.36, s*.02, s*.13, s*.26, -.5, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-s*.32, s*.45); ctx.lineTo(s*.4, s*.45); ctx.stroke();
+        ctx.restore();
+      };
+      const s = W*.24; hand(W*.2, H*.84, s, .45, 1); hand(W*.8, H*.84, s, -.45, -1);
+      inkStyle(ctx,W,1.1); rays(ctx, W*.5, H*.78, W*.06, W*.12, 5, -Math.PI*.9);
+      [[.08,.63],[.92,.63]].forEach(([a,b]) => { ctx.beginPath(); ctx.arc(W*a, H*b, W*.012, 0, 7); ctx.fillStyle = RED; ctx.fill() });
+      chunky(ctx, 'CLAP CLAP!', W/2, H*.1, W*.13, RED, { stroke:INK, sw:W*.02, rot:-.06 });
+  }}
+];
+
+const CAM = { stream:null, video:null, raw:null, filter:1, to:null, day:null, cid:null, live:false, raf:0, msg:'' };
+function openCam({ to=null }){
+  const c = cur();
+  CAM.to = to; CAM.cid = c ? c.id : null; CAM.day = c && phase(c)==='running' ? dayNow(c) : (c && phase(c)==='ended' ? c.days : null);
+  CAM.raw = null; CAM.msg = '';
+  $('#cam').classList.remove('hide'); document.body.style.overflow = 'hidden';
+  camRender(); startStream();
+}
+function closeCam(){ stopStream(); $('#cam').classList.add('hide'); $('#cam').innerHTML = ''; document.body.style.overflow = '' }
+function stopStream(){ cancelAnimationFrame(CAM.raf); CAM.live = false; if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null }
+async function startStream(){
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('geen camera');
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ ideal:1280 }, height:{ ideal:960 } }, audio:false });
+    const v = CAM.video = document.createElement('video'); v.playsInline = true; v.muted = true; v.setAttribute('playsinline',''); v.srcObject = CAM.stream; await v.play();
+    CAM.live = true; camRender(); loop();
+  } catch(e){ CAM.live = false; camRender() }
+}
+function drawCover(ctx, src, sw, sh, W, H, mirror){
+  const r = W/H; let cw = sw, ch = sh; if (sw/sh > r) cw = sh*r; else ch = sw/r;
+  ctx.save(); if (mirror){ ctx.translate(W,0); ctx.scale(-1,1) } ctx.drawImage(src, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, W, H); ctx.restore();
+}
+function compose(out, src){
+  const W = out.width, H = out.height, ctx = out.getContext('2d', { willReadFrequently:true });
+  ctx.drawImage(src, 0, 0, W, H);
+  FILTERS[CAM.filter].fn(ctx, W, H, { text:CAM.msg.trim(), day:CAM.day });
+}
+let tmpLive;
+function loop(){
+  if (!CAM.live || CAM.raw) return;
+  const cv = $('#stagecv'), v = CAM.video;
+  if (cv && v.videoWidth){
+    tmpLive = tmpLive || document.createElement('canvas'); tmpLive.width = cv.width; tmpLive.height = cv.height;
+    drawCover(tmpLive.getContext('2d'), v, v.videoWidth, v.videoHeight, cv.width, cv.height, true);
+    compose(cv, tmpLive);
+    if (FILTERS[CAM.filter].guide) drawGuide(cv.getContext('2d'), cv.width, cv.height);
+  }
+  CAM.raf = requestAnimationFrame(loop);
+}
+function snap(){
+  const v = CAM.video; if (!v || !v.videoWidth) return;
+  const raw = document.createElement('canvas'); raw.width = 720; raw.height = 900;
+  drawCover(raw.getContext('2d'), v, v.videoWidth, v.videoHeight, 720, 900, true);
+  CAM.raw = raw; cancelAnimationFrame(CAM.raf); camRender();
+}
+function pickFile(input){
+  const f = input.files && input.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => {
+    const raw = document.createElement('canvas'); raw.width = 720; raw.height = 900;
+    drawCover(raw.getContext('2d'), img, img.naturalWidth, img.naturalHeight, 720, 900, false);
+    CAM.raw = raw; URL.revokeObjectURL(img.src); camRender();
+  }; img.src = URL.createObjectURL(f);
+}
+function redrawStill(){ const cv = $('#stagecv'); if (cv && CAM.raw) compose(cv, CAM.raw) }
+function setFilter(i){ CAM.filter = i; document.querySelectorAll('.fl').forEach((b,k) => b.classList.toggle('on', k===i)); redrawStill() }
+function retake(){ CAM.raw = null; camRender(); if (CAM.live) loop() }
+
+function camRender(){
+  const c = CAM.cid ? S.challenges.find(x => x.id===CAM.cid) : null, me = api && api.me;
+  const canSend = !!(c && me);
+  const others = c ? c.members.filter(m => m.id !== me.id) : [];
+  const still = !!CAM.raw;
+  const W = still ? 720 : 480, H = still ? 900 : 600;
+  const who = canSend ? `<div class="chips" style="justify-content:center">${others.map(m => `<button class="chip ${CAM.to===m.id?'on':''}" onclick="CAM.to='${m.id}';camRender()">${esc(m.name)}</button>`).join('')}<button class="chip ${!CAM.to?'on':''}" onclick="CAM.to=null;camRender()">Iedereen</button></div>` : '';
+  $('#cam').innerHTML = `<div class="camin">
+    <div class="row"><button class="iconbtn" aria-label="Sluiten" onclick="closeCam()">✕</button><h2 class="grow center" style="font-size:22px">Cheer${CAM.to && c ? ' voor ' + esc((c.members.find(m=>m.id===CAM.to)||{}).name||'') : ''}</h2><span style="width:44px"></span></div>
+    ${still ? who : ''}
+    <div class="stage">
+      <canvas id="stagecv" width="${W}" height="${H}"></canvas>
+      ${!still && !CAM.live ? `<div class="empty">${mascot(80)}<b>Maak een foto van jezelf</b>
+        <label class="btn red">${ICON.cam} Maak foto<input type="file" accept="image/*" capture="user" class="hide" onchange="pickFile(this)"></label>
+        <label class="btn sm">Kies uit je foto's<input type="file" accept="image/*" class="hide" onchange="pickFile(this)"></label></div>` : ''}
+    </div>
+    <div class="filters">${FILTERS.map((f,i) => `<button class="fl ${i===CAM.filter?'on':''}" onclick="setFilter(${i})"><i style="background:${f.dot}">${f.ico}</i>${f.name}</button>`).join('')}</div>
+    ${still ? `<input class="t" id="msg" maxlength="60" placeholder="Berichtje (mag leeg)" value="${esc(CAM.msg)}" oninput="CAM.msg=this.value;redrawStill()">
+      <div class="row">${canSend ? `<button class="btn red grow" id="sendbtn" onclick="sendCheer()">Verstuur</button>` : ''}<button class="btn grow" onclick="shareImage(finalImage(.9))">${canSend?'Deel':'Deel of bewaar'}</button></div>
+      <div class="center"><button class="link" onclick="retake()">Opnieuw</button></div>`
+    : CAM.live ? `<button class="shutter" aria-label="Maak foto" onclick="snap()"></button>` : ''}
+  </div>`;
+  if (still) redrawStill();
+  else if (!CAM.live){ const cv = $('#stagecv'); const x = cv.getContext('2d'); x.fillStyle = PAPER; x.fillRect(0,0,W,H) }
+}
+function finalImage(q=.72){ const out = document.createElement('canvas'); out.width = 720; out.height = 900; compose(out, CAM.raw); return out.toDataURL('image/jpeg', q) }
+async function sendCheer(){
+  const b = $('#sendbtn'); b.disabled = true;
+  try {
+    await api.sendCheer({ challenge_id:CAM.cid, to_user:CAM.to, day:CAM.day, message:CAM.msg.trim() || null, image:finalImage() });
+    closeCam(); toast('Cheer verstuurd!'); confetti();
+    if (S.view==='challenge'){ S.tab = 'cheers'; await loadCheers(); render() }
+  } catch(e){ b.disabled = false; toast(nice(e)) }
+}
+async function shareImage(dataUrl){
+  const blob = await (await fetch(dataUrl)).blob();
+  const file = new File([blob], 'cheer.jpg', { type:'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })){ try { await navigator.share({ files:[file], title:'Cheer!' }); return } catch(e){ if (e.name==='AbortError') return } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cheer.jpg'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 2000);
+}
+
+if (document.fonts) document.fonts.load(FONT(40)).catch(()=>{});
+init();
+</script>
+</body>
+</html>
